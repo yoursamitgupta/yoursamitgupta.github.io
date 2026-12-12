@@ -65,10 +65,39 @@
   window.addEventListener('resize', () => { resize(); createNodes(); });
 })();
 
-// ─── Nav scroll state ───────────────────────────────────────
-window.addEventListener('scroll', () => {
-  document.getElementById('nav').classList.toggle('scrolled', scrollY > 40);
-});
+// ─── Nav scroll state & Scroll-Spy ──────────────────────────
+const navLinks = Array.from(document.querySelectorAll('.nav-links a[href^="#"], .nav-mobile a[href^="#"]'));
+const trackedSections = Array.from(document.querySelectorAll('section[id]'));
+
+function updateActiveNav() {
+  const navEl = document.getElementById('nav');
+  if (navEl) navEl.classList.toggle('scrolled', scrollY > 40);
+
+  if (trackedSections.length === 0) return;
+
+  const scrollPos = window.scrollY + 140;
+  const nearBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 40;
+
+  let activeId = '';
+  if (nearBottom) {
+    activeId = trackedSections[trackedSections.length - 1].id;
+  } else {
+    for (const sec of trackedSections) {
+      if (scrollPos >= sec.offsetTop) {
+        activeId = sec.id;
+      }
+    }
+  }
+
+  navLinks.forEach((link) => {
+    const isMatch = activeId && link.getAttribute('href') === `#${activeId}`;
+    link.classList.toggle('active', Boolean(isMatch));
+  });
+}
+
+window.addEventListener('scroll', updateActiveNav, { passive: true });
+window.addEventListener('load', updateActiveNav);
+updateActiveNav();
 
 // ─── Mobile Menu ────────────────────────────────────────────
 document.getElementById('menuBtn').addEventListener('click', () => {
@@ -101,9 +130,13 @@ if (heroEl) heroObs.observe(heroEl);
 const fadeObs = new IntersectionObserver(entries => {
   entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
 }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
-document.querySelectorAll('.project-card, .stack-col, .domain-card, .lead-card, .principle-card, .note-card, .contact-card').forEach(el => {
+document.querySelectorAll('.project-card, .stack-col, .domain-card, .lead-card, .principle-card, .note-card, .impact-card').forEach(el => {
   el.classList.add('fade-in');
   fadeObs.observe(el);
+});
+document.querySelectorAll('.fade-in').forEach(el => {
+  const rect = el.getBoundingClientRect();
+  if (rect.top < window.innerHeight && rect.bottom > 0) el.classList.add('visible');
 });
 
 // ─── Card mouse glow ────────────────────────────────────────

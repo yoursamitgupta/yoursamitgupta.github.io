@@ -61,13 +61,33 @@ body {
 }
 .logo-bracket { color: var(--accent); }
 
-.nav-links { display: flex; gap: 32px; }
+.nav-links { display: flex; gap: 28px; }
 .nav-links a {
   color: var(--text2); text-decoration: none;
   font-size: 0.9rem; font-weight: 500;
+  padding: 6px 2px;
+  position: relative;
   transition: color var(--transition);
 }
+.nav-links a::after {
+  content: '';
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--accent), var(--accent3));
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform var(--transition);
+}
 .nav-links a:hover { color: var(--text); }
+.nav-links a.active {
+  color: var(--text);
+  font-weight: 600;
+}
+.nav-links a.active::after {
+  transform: scaleX(1);
+}
 
 .nav-menu-btn {
   display: none;
@@ -228,6 +248,49 @@ body {
   50% { transform: scaleY(1); transform-origin: top; }
   51% { transform: scaleY(1); transform-origin: bottom; }
   100% { transform: scaleY(0); transform-origin: bottom; }
+}
+
+/* ---- IMPACT / BUILDING NOW ---- */
+.impact-section {
+  background: var(--bg2);
+  padding-top: 80px;
+}
+.impact-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 20px;
+}
+.impact-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 28px;
+}
+.impact-metric {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 2.2rem;
+  font-weight: 700;
+  color: var(--green);
+  letter-spacing: -1px;
+  margin-bottom: 10px;
+}
+.impact-card h3 {
+  font-size: 1.1rem;
+  margin-bottom: 10px;
+}
+.impact-card p {
+  color: var(--text2);
+  font-size: 0.9rem;
+  line-height: 1.65;
+}
+.impact-note {
+  margin-top: 28px;
+  text-align: center;
+  color: var(--text2);
+  font-size: 0.95rem;
+  max-width: 720px;
+  margin-left: auto;
+  margin-right: auto;
 }
 
 /* ---- SECTIONS ---- */
@@ -848,7 +911,13 @@ body {
   letter-spacing: -0.5px; margin-bottom: 16px;
 }
 .contact-left p { color: var(--text2); margin-bottom: 28px; }
-.contact-links { display: flex; flex-direction: column; gap: 12px; }
+.contact-links { display: flex; flex-wrap: wrap; gap: 12px; }
+.contact-hint {
+  margin-top: 18px;
+  font-size: 0.85rem;
+  color: var(--text3);
+}
+.contact-hint a { color: var(--accent); }
 .contact-link {
   display: inline-flex; align-items: center; gap: 10px;
   color: var(--text2); text-decoration: none;
