@@ -183,30 +183,61 @@ const CASE_STUDIES = [
     pillar: 'guardrails',
     featured: true,
     icon: '🔐',
-    title: 'MCPShield',
-    badges: ['MCP Security', 'ONNX INT8'],
+    title: 'MCPShield (mcp-guard)',
+    badges: ['Apache-2.0', 'Zero-Egress'],
     constraint:
       'MCP agents with bash_exec, fs_write, and SQL access are exposed to indirect prompt injection from untrusted issues/emails; using a second frontier LLM adds ~1,500ms latency.',
     architecture:
-      'Inline JSON-RPC proxy combining deterministic taint rules and privilege-boundary checks with calibrated ONNX INT8 logit scoring to emit typed {noul, score, choice} primitives.',
+      'Local stdio/SSE JSON-RPC proxy combining YAML/JSON rules, PII redaction, and calibrated ONNX INT8 scoring to block unsafe calls in <50ms and emit JSONL/OTel audit logs.',
     metrics: [
-      { label: '<35ms p95 / 0% FP-FN (2k evals)', kind: 'measured' },
-      { label: '$0.02 vs $120 / 100k calls', kind: 'target' },
+      { label: '100% precision · 0.000ms p50 (4k evals)', kind: 'measured' },
+      { label: '86.0 MB RSS · Apache-2.0', kind: 'measured' },
     ],
-    quickstart: 'npx @sys1/mcp-shield evaluate \'{"toolName":"bash_exec","arguments":{"cmd":"ls"},"sessionPrivilegeLevel":"STANDARD"}\'',
+    quickstart: 'npx @sys1/mcp-shield demo',
     repo: 'yoursamitgupta/mcp-shield',
     repoUrl: 'https://github.com/yoursamitgupta/mcp-shield',
-    demoUrl: 'https://github.com/yoursamitgupta/mcp-shield#quick-start',
-    adrDiagram: `MCP Client ──(JSON-RPC)──▶ MCPShield Proxy
-                              │
-         ┌────────────────────┴────────────────────┐
-         ▼                                         ▼
-  Privilege & Taint Rules                 ONNX INT8 / Calibrated Logit
-         └────────────────────┬────────────────────┘
-                              ▼
-             { noul, score, choice } ──▶ ALLOW | SANITIZE | -32600 BLOCK`,
+    demoUrl: 'https://github.com/yoursamitgupta/mcp-shield#60-second-quickstart--copy-paste-integrations',
+    adrDiagram: `MCP Client ──(stdio / SSE)──▶ mcp-guard Proxy
+                                   │
+         ┌─────────────────────────┼─────────────────────────┐
+         ▼                         ▼                         ▼
+   PII Redactor           YAML/JSON Policy Gate       Calibrated Scorer
+         └─────────────────────────┬─────────────────────────┘
+                                   ▼
+             { noul, score, choice } ──▶ ALLOW | -32600 BLOCK + JSONL`,
     tradeoffs:
-      'Runs deterministic regex + privilege gates in <1ms before any ML tensor allocation. Optional onnxruntime-node INT8 backend upgrades semantic coverage without network calls.',
+      'Runs deterministic regex + privilege gates in <1ms before any ML tensor allocation. Zero-egress guarantee with Apache-2.0 licensing.',
+  },
+  {
+    id: 'llm-smart-route',
+    pillar: 'guardrails',
+    featured: true,
+    icon: '🧭',
+    title: 'llm-smart-route',
+    badges: ['Apache-2.0', 'OpenAI Proxy'],
+    constraint:
+      'Teams route trivial formatting and repetitive queries straight to expensive frontier APIs, burning token budget and suffering multi-second latency tails.',
+    architecture:
+      'OpenAI-compatible /v1/chat/completions HTTP proxy with a local trigram semantic cache (<2ms hit) and complexity-based router (Ollama/lightweight vs frontier) with live telemetry.',
+    metrics: [
+      { label: '0.001ms p50 / 0.026ms p99 (2k queries)', kind: 'measured' },
+      { label: '87.3 MB RSS · Apache-2.0', kind: 'measured' },
+    ],
+    quickstart: 'npx llm-smart-route demo',
+    repo: 'yoursamitgupta/llm-smart-route',
+    repoUrl: 'https://github.com/yoursamitgupta/llm-smart-route',
+    demoUrl: 'https://github.com/yoursamitgupta/llm-smart-route#60-second-quickstart--copy-paste-integrations',
+    adrDiagram: `OpenAI SDK ──▶ llm-smart-route (/v1/chat/completions)
+                         │
+               ┌─────────┴─────────┐
+         [Cache Hit <2ms]     [Cache Miss]
+               │                   │
+               ▼                   ▼
+         $0.00 Response    Complexity Classifier
+                           ├── Simple ──▶ Local Ollama ($0)
+                           └── Complex ─▶ Frontier API`,
+    tradeoffs:
+      'Local trigram cosine similarity avoids paying for cloud embeddings on cache lookup while remaining 100% VPC/offline compatible.',
   },
   {
     id: 'promptforge',
@@ -379,20 +410,20 @@ const CASE_STUDIES = [
     pillar: 'evals',
     featured: true,
     icon: '📋',
-    title: 'PromptSpec',
-    badges: ['CI/CD Evals', 'Contracts'],
+    title: 'PromptSpec (ai-eval-gate)',
+    badges: ['MIT', 'GitHub Action'],
     constraint:
-      'Prompt edits silently break JSON schemas, latency SLAs, and tone invariants in production because teams rely on manual vibe-checking.',
+      'Prompt edits silently break JSON schemas, accuracy, and latency SLAs in production because teams rely on manual vibe-checking.',
     architecture:
-      'Declarative JSON contract runner for CI/CD that enforces schema validity, token ceilings, regex invariants, and latency thresholds before merge.',
+      'Standalone GitHub Action (action.yml) + CLI running golden-dataset evals (JSON schema, deterministic rules, pluggable LLM-as-a-judge, p95 latency) with PR regression comments.',
     metrics: [
-      { label: '8 assertions / 2 suites verified', kind: 'measured' },
-      { label: 'Zero-dep CI quality gate', kind: 'measured' },
+      { label: '500 cases in 0.88ms · 46.0 MB RSS', kind: 'measured' },
+      { label: '100% schema gate · MIT', kind: 'measured' },
     ],
-    quickstart: 'npx promptspec run examples/sample.spec.json',
+    quickstart: 'npx ai-eval-gate demo',
     repo: 'yoursamitgupta/promptspec',
     repoUrl: 'https://github.com/yoursamitgupta/promptspec',
-    demoUrl: 'https://github.com/yoursamitgupta/promptspec#readme',
+    demoUrl: 'https://github.com/yoursamitgupta/promptspec#60-second-quickstart--copy-paste-integrations',
     adrDiagram: `sample.spec.json ──▶ PromptSpec Runner
                            │
          ┌─────────────────┼─────────────────┐
@@ -488,7 +519,11 @@ const CASE_STUDIES = [
 const TRACK_META = {
   'mcp-shield': {
     tracks: ['ai-fde', 'sdet-quality'],
-    labels: ['AI / FDE', 'Systems Architecture', 'Quality & Evals'],
+    labels: ['AI & FDE', 'SDET & Quality Architecture', 'Systems & Leadership'],
+  },
+  'llm-smart-route': {
+    tracks: ['ai-fde', 'product-0to1', 'sdet-quality'],
+    labels: ['AI & FDE', 'Systems & Leadership', '0-to-1 Product'],
   },
   promptforge: {
     tracks: ['ai-fde', 'product-0to1'],
