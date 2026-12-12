@@ -2267,3 +2267,56 @@ body {
   border-color: var(--accent);
   transform: translateY(-2px);
 }
+
+/* =========================================================
+   COMPACT MORE-TOOLS GRID
+   ========================================================= */
+
+.more-tools-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 14px;
+}
+
+.mini-tool-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition: var(--transition);
+}
+
+.mini-tool-card:hover {
+  border-color: rgba(99, 102, 241, 0.45);
+  transform: translateY(-2px);
+}
+
+.mini-tool-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.mini-tool-head h4 {
+  font-size: 0.98rem;
+  font-weight: 700;
+}
+
+.mini-tool-desc {
+  font-size: 0.82rem;
+  color: var(--text2);
+  line-height: 1.5;
+  flex: 1;
+}
+
+.mini-tool-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 4px;
+}

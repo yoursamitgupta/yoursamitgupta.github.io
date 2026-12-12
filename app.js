@@ -193,7 +193,7 @@ const CASE_STUDIES = [
       { label: '100% precision · 0.000ms p50 (4k evals)', kind: 'measured' },
       { label: '86.0 MB RSS · Apache-2.0', kind: 'measured' },
     ],
-    quickstart: 'npx @sys1/mcp-shield demo',
+    quickstart: 'git clone https://github.com/yoursamitgupta/mcp-shield && cd mcp-shield && npm run demo',
     repo: 'yoursamitgupta/mcp-shield',
     repoUrl: 'https://github.com/yoursamitgupta/mcp-shield',
     demoUrl: 'https://github.com/yoursamitgupta/mcp-shield#60-second-quickstart--copy-paste-integrations',
@@ -223,7 +223,7 @@ const CASE_STUDIES = [
       { label: '0.001ms p50 / 0.026ms p99 (2k queries)', kind: 'measured' },
       { label: '87.3 MB RSS · Apache-2.0', kind: 'measured' },
     ],
-    quickstart: 'npx llm-smart-route demo',
+    quickstart: 'git clone https://github.com/yoursamitgupta/llm-smart-route && cd llm-smart-route && npm run demo',
     repo: 'yoursamitgupta/llm-smart-route',
     repoUrl: 'https://github.com/yoursamitgupta/llm-smart-route',
     demoUrl: 'https://github.com/yoursamitgupta/llm-smart-route#60-second-quickstart--copy-paste-integrations',
@@ -251,7 +251,7 @@ const CASE_STUDIES = [
     architecture:
       'Zero-telemetry Manifest V3 content-script compiler with Shadow DOM isolation that enforces role, constraints, and output-contract structure directly inside web chatboxes.',
     metrics: [
-      { label: 'Up to 83% drift reduction', kind: 'measured' },
+      { label: 'Chrome Manifest V3 · Shadow DOM', kind: 'measured' },
       { label: '100% local · 0 telemetry', kind: 'measured' },
     ],
     quickstart: 'git clone https://github.com/yoursamitgupta/promptforge.git && open chrome://extensions',
@@ -297,31 +297,6 @@ const CASE_STUDIES = [
       'Prioritizes deterministic accessibility/test-id attributes over brittle XPath/CSS chains so healed selectors stay readable in PR diffs.',
   },
   {
-    id: 'krunox',
-    pillar: 'guardrails',
-    featured: false,
-    icon: '📦',
-    title: 'Krunox (Architecture Preview)',
-    badges: ['Roadmap', 'MicroVM Sandbox'],
-    constraint:
-      'Enterprise FDE deployments cannot let autonomous coding agents run arbitrary shell commands on shared host VMs or production VPC networks.',
-    architecture:
-      'Ephemeral microVM/container execution wrapper with read-only rootfs, egress allowlisting, and MCPShield pre-flight inspection before any syscall executes.',
-    metrics: [
-      { label: '<150ms cold-boot target', kind: 'target' },
-      { label: 'Zero host-FS mount', kind: 'target' },
-    ],
-    quickstart: '# Architecture preview — specs & threat model in ADR modal',
-    repo: '',
-    repoUrl: 'https://github.com/yoursamitgupta',
-    demoUrl: '#architecture',
-    adrDiagram: `Agent Tool Call ──▶ MCPShield Gate ──▶ Krunox Ephemeral Sandbox
-                                              │
-                         [Read-only rootfs · No outbound net · 30s TTL]`,
-    tradeoffs:
-      'Designed as a drop-in runtime boundary beneath MCP servers so client security teams can audit network and filesystem isolation.',
-  },
-  {
     id: 'context-slim',
     pillar: 'mcp',
     featured: true,
@@ -336,7 +311,7 @@ const CASE_STUDIES = [
       { label: '87.1% token cut (1,475 → 191)', kind: 'measured' },
       { label: '0 runtime dependencies', kind: 'measured' },
     ],
-    quickstart: 'npx context-slim ./src --format markdown',
+    quickstart: 'git clone https://github.com/yoursamitgupta/context-slim && cd context-slim && npm test',
     repo: 'yoursamitgupta/context-slim',
     repoUrl: 'https://github.com/yoursamitgupta/context-slim',
     demoUrl: 'https://github.com/yoursamitgupta/context-slim#readme',
@@ -365,7 +340,7 @@ const CASE_STUDIES = [
       { label: '2,000 txns sub-ms local', kind: 'measured' },
       { label: '<20ms p95 · 0 cloud calls', kind: 'target' },
     ],
-    quickstart: 'npx finedge "Debited Rs. 450 from A/C XX4321 at Swiggy via u@okicici"',
+    quickstart: 'git clone https://github.com/yoursamitgupta/finedge && cd finedge && npm test',
     repo: 'yoursamitgupta/finedge',
     repoUrl: 'https://github.com/yoursamitgupta/finedge',
     demoUrl: 'https://github.com/yoursamitgupta/finedge#readme',
@@ -394,7 +369,7 @@ const CASE_STUDIES = [
       { label: '4/4 unit tests passing', kind: 'measured' },
       { label: '0 external deps · local CLI', kind: 'measured' },
     ],
-    quickstart: 'npx gitstory --head -o PR_DESCRIPTION.md',
+    quickstart: 'git clone https://github.com/yoursamitgupta/gitstory && cd gitstory && npm test',
     repo: 'yoursamitgupta/gitstory',
     repoUrl: 'https://github.com/yoursamitgupta/gitstory',
     demoUrl: 'https://github.com/yoursamitgupta/gitstory#usage',
@@ -420,7 +395,7 @@ const CASE_STUDIES = [
       { label: '<10ms deterministic schema & PII gate', kind: 'target' },
       { label: 'Apache-2.0 · Zero-Egress', kind: 'measured' },
     ],
-    quickstart: 'pip install robotframework-aiguard && robot examples/demo_guardrails.robot',
+    quickstart: 'git clone https://github.com/yoursamitgupta/robotframework-aiguard && cd robotframework-aiguard && python3 -m unittest discover -s tests',
     repo: 'yoursamitgupta/robotframework-aiguard',
     repoUrl: 'https://github.com/yoursamitgupta/robotframework-aiguard',
     demoUrl: 'https://github.com/yoursamitgupta/robotframework-aiguard#readme',
@@ -447,7 +422,7 @@ const CASE_STUDIES = [
       { label: '500 cases in 0.79ms · 0.00ms p95', kind: 'measured' },
       { label: 'MIT · Zero-Egress', kind: 'measured' },
     ],
-    quickstart: 'pip install ai-eval-gate && ai-eval-gate demo',
+    quickstart: 'git clone https://github.com/yoursamitgupta/ai-eval-gate && cd ai-eval-gate && PYTHONPATH=src python3 -m ai_eval_gate.cli demo',
     repo: 'yoursamitgupta/ai-eval-gate',
     repoUrl: 'https://github.com/yoursamitgupta/ai-eval-gate',
     demoUrl: 'https://github.com/yoursamitgupta/ai-eval-gate#60-second-quickstart',
@@ -476,7 +451,7 @@ const CASE_STUDIES = [
       { label: '500 cases in 0.88ms · 46.0 MB RSS', kind: 'measured' },
       { label: '100% schema gate · MIT', kind: 'measured' },
     ],
-    quickstart: 'npx ai-eval-gate demo',
+    quickstart: 'git clone https://github.com/yoursamitgupta/promptspec && cd promptspec && npm run demo',
     repo: 'yoursamitgupta/promptspec',
     repoUrl: 'https://github.com/yoursamitgupta/promptspec',
     demoUrl: 'https://github.com/yoursamitgupta/promptspec#60-second-quickstart--copy-paste-integrations',
@@ -504,7 +479,7 @@ const CASE_STUDIES = [
       { label: '4/4 lint suites passing', kind: 'measured' },
       { label: 'Pre-deploy schema gate', kind: 'measured' },
     ],
-    quickstart: 'npx toolguard scan examples/sample_tools.json',
+    quickstart: 'git clone https://github.com/yoursamitgupta/toolguard && cd toolguard && npm test',
     repo: 'yoursamitgupta/toolguard',
     repoUrl: 'https://github.com/yoursamitgupta/toolguard',
     demoUrl: 'https://github.com/yoursamitgupta/toolguard#readme',
@@ -530,7 +505,7 @@ const CASE_STUDIES = [
       { label: '100% accuracy (2k evals)', kind: 'measured' },
       { label: '-52% CI compute target', kind: 'target' },
     ],
-    quickstart: 'npx flake-gate junit reports/junit.xml "src/auth/jwt.ts"',
+    quickstart: 'git clone https://github.com/yoursamitgupta/flake-gate && cd flake-gate && npm test',
     repo: 'yoursamitgupta/flake-gate',
     repoUrl: 'https://github.com/yoursamitgupta/flake-gate',
     demoUrl: 'https://github.com/yoursamitgupta/flake-gate#readme',
@@ -559,7 +534,7 @@ const CASE_STUDIES = [
       { label: '5+ providers · local ledger', kind: 'measured' },
       { label: 'Zero external telemetry', kind: 'measured' },
     ],
-    quickstart: 'npx tokenmeter calc --model claude-3.5-sonnet --in 1200 --out 400',
+    quickstart: 'git clone https://github.com/yoursamitgupta/tokenmeter && cd tokenmeter && npm test',
     repo: 'yoursamitgupta/tokenmeter',
     repoUrl: 'https://github.com/yoursamitgupta/tokenmeter',
     demoUrl: 'https://github.com/yoursamitgupta/tokenmeter#readme',
@@ -603,11 +578,6 @@ const TRACK_META = {
     labels: ['Quality & Evals', 'AI / FDE', 'Systems Architecture'],
     trust: { license: 'Apache-2.0', privacy: 'Zero-Egress', security: 'SECURITY.md + SBOM' },
   },
-  krunox: {
-    tracks: ['ai-fde', 'systems-lead'],
-    labels: ['AI / FDE', 'Systems & Leadership'],
-    trust: { license: 'Apache-2.0 (Planned)', privacy: 'VPC-Ready', security: 'ADR Spec' },
-  },
   'context-slim': {
     tracks: ['ai-fde', 'product-0to1', 'systems-lead'],
     labels: ['AI / FDE', 'Systems & Leadership', '0-to-1 Product'],
@@ -645,14 +615,44 @@ const TRACK_META = {
   },
 };
 
+const FLAGSHIP_IDS = new Set(['mcp-shield', 'robotframework-aiguard', 'ai-eval-gate', 'llm-smart-route']);
+
 function renderCaseStudies(track = 'all') {
   const grid = document.getElementById('projectsGrid');
+  const moreWrap = document.getElementById('moreToolsWrap');
+  const moreGrid = document.getElementById('moreToolsGrid');
   if (!grid) return;
 
-  const items =
+  const filtered =
     track === 'all'
       ? CASE_STUDIES
       : CASE_STUDIES.filter((c) => (TRACK_META[c.id]?.tracks ?? []).includes(track));
+
+  const items = track === 'all' ? filtered.filter((c) => FLAGSHIP_IDS.has(c.id)) : filtered;
+  const secondary = track === 'all' ? filtered.filter((c) => !FLAGSHIP_IDS.has(c.id)) : [];
+
+  if (moreWrap && moreGrid) {
+    moreWrap.hidden = secondary.length === 0;
+    moreGrid.innerHTML = secondary
+      .map(
+        (c) => `
+      <article class="mini-tool-card">
+        <div class="mini-tool-head">
+          <h4>${c.icon} ${c.title}</h4>
+          <span class="trust-pill lic">${TRACK_META[c.id]?.trust?.license ?? 'MIT'}</span>
+        </div>
+        <p class="mini-tool-desc">${c.architecture}</p>
+        <div class="mini-tool-foot">
+          <button class="cbtn adr-open-btn" data-adr-id="${c.id}">ADR</button>
+          <a href="${c.repoUrl}" target="_blank" rel="noopener" class="cbtn">GitHub →</a>
+        </div>
+      </article>`,
+      )
+      .join('');
+    moreGrid.querySelectorAll('.adr-open-btn').forEach((btn) => {
+      btn.addEventListener('click', () => openAdrModal(btn.getAttribute('data-adr-id')));
+    });
+  }
   grid.innerHTML = items
     .map(
       (c) => {
