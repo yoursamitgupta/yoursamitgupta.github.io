@@ -406,6 +406,33 @@ const CASE_STUDIES = [
       'Generates deterministic Mermaid diagrams from local git diffs without requiring cloud LLM tokens in CI.',
   },
   {
+    id: 'robotframework-aiguard',
+    pillar: 'evals',
+    featured: true,
+    icon: '🤖',
+    title: 'robotframework-aiguard',
+    badges: ['Apache-2.0', 'PyPI Library'],
+    constraint:
+      'Robot Framework enterprise QA suites lack deterministic AI guardrails, PII redaction, and schema assertions—forcing teams to choose between brittle string checks or slow cloud LLM judges.',
+    architecture:
+      'PyPI Robot Framework keyword library (Assert JSON Schema Contract, Redact Sensitive Data, Assert Policy Compliance, Verify Semantic Equivalence) with <10ms deterministic checks and local Ollama fallback.',
+    metrics: [
+      { label: '<10ms deterministic schema & PII gate', kind: 'target' },
+      { label: 'Apache-2.0 · Zero-Egress', kind: 'measured' },
+    ],
+    quickstart: 'pip install robotframework-aiguard && robot examples/demo_guardrails.robot',
+    repo: 'yoursamitgupta/robotframework-aiguard',
+    repoUrl: 'https://github.com/yoursamitgupta/robotframework-aiguard',
+    demoUrl: 'https://github.com/yoursamitgupta/robotframework-aiguard#readme',
+    adrDiagram: `Robot Test Suite ──▶ AIGuard Keywords
+                         ├── Assert JSON Schema Contract (<10ms)
+                         ├── Redact Sensitive Data (PII Masker)
+                         ├── Assert Policy Compliance (SQL/Injection)
+                         └── Verify Semantic Equivalence (Local Ollama Fallback)`,
+    tradeoffs:
+      'Runs deterministic schema, regex, and cosine checks locally before ever invoking a local Ollama model, keeping CI suites fast and deterministic.',
+  },
+  {
     id: 'promptspec',
     pillar: 'evals',
     featured: true,
@@ -517,13 +544,18 @@ const CASE_STUDIES = [
 ];
 
 const TRACK_META = {
+  'robotframework-aiguard': {
+    tracks: ['sdet-quality', 'ai-fde', 'systems-lead'],
+    labels: ['SDET & Quality Architecture', 'AI & FDE', 'Systems & Leadership'],
+    trust: { license: 'Apache-2.0', privacy: 'Zero-Egress', security: 'SECURITY.md + SBOM' },
+  },
   'mcp-shield': {
-    tracks: ['ai-fde', 'sdet-quality'],
+    tracks: ['ai-fde', 'sdet-quality', 'systems-lead'],
     labels: ['AI & FDE', 'SDET & Quality Architecture', 'Systems & Leadership'],
     trust: { license: 'Apache-2.0', privacy: 'Zero-Egress', security: 'SECURITY.md + SBOM' },
   },
   'llm-smart-route': {
-    tracks: ['ai-fde', 'product-0to1', 'sdet-quality'],
+    tracks: ['ai-fde', 'product-0to1', 'sdet-quality', 'systems-lead'],
     labels: ['AI & FDE', 'Systems & Leadership', '0-to-1 Product'],
     trust: { license: 'Apache-2.0', privacy: 'Zero-Egress / VPC', security: 'SECURITY.md + SBOM' },
   },
@@ -538,13 +570,13 @@ const TRACK_META = {
     trust: { license: 'Apache-2.0', privacy: 'Zero-Egress', security: 'SECURITY.md + SBOM' },
   },
   krunox: {
-    tracks: ['ai-fde'],
-    labels: ['AI / FDE', 'Systems Architecture'],
+    tracks: ['ai-fde', 'systems-lead'],
+    labels: ['AI / FDE', 'Systems & Leadership'],
     trust: { license: 'Apache-2.0 (Planned)', privacy: 'VPC-Ready', security: 'ADR Spec' },
   },
   'context-slim': {
-    tracks: ['ai-fde', 'product-0to1'],
-    labels: ['AI / FDE', 'Systems Architecture', '0-to-1 Product'],
+    tracks: ['ai-fde', 'product-0to1', 'systems-lead'],
+    labels: ['AI / FDE', 'Systems & Leadership', '0-to-1 Product'],
     trust: { license: 'Apache-2.0', privacy: 'Zero-Egress', security: 'SECURITY.md + SBOM' },
   },
   finedge: {
@@ -553,13 +585,13 @@ const TRACK_META = {
     trust: { license: 'Apache-2.0', privacy: 'Zero-Egress', security: 'SECURITY.md + SBOM' },
   },
   gitstory: {
-    tracks: ['sdet-quality', 'product-0to1'],
-    labels: ['Quality & Evals', '0-to-1 Product'],
+    tracks: ['sdet-quality', 'product-0to1', 'systems-lead'],
+    labels: ['Quality & Evals', '0-to-1 Product', 'Systems & Leadership'],
     trust: { license: 'MIT', privacy: 'Local-First', security: 'SECURITY.md + SBOM' },
   },
   promptspec: {
-    tracks: ['sdet-quality', 'ai-fde'],
-    labels: ['Quality & Evals', 'AI / FDE'],
+    tracks: ['sdet-quality', 'ai-fde', 'systems-lead'],
+    labels: ['Quality & Evals', 'AI / FDE', 'Systems & Leadership'],
     trust: { license: 'MIT', privacy: 'Zero-Egress', security: 'SECURITY.md + SBOM' },
   },
   toolguard: {
@@ -568,8 +600,8 @@ const TRACK_META = {
     trust: { license: 'MIT', privacy: 'Zero-Egress', security: 'SECURITY.md + SBOM' },
   },
   'flake-gate': {
-    tracks: ['sdet-quality', 'ai-fde'],
-    labels: ['Quality & Evals', 'Systems Architecture'],
+    tracks: ['sdet-quality', 'ai-fde', 'systems-lead'],
+    labels: ['Quality & Evals', 'Systems & Leadership'],
     trust: { license: 'MIT', privacy: 'Zero-Egress', security: 'SECURITY.md + SBOM' },
   },
   tokenmeter: {

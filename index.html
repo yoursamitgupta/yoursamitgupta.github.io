@@ -16,7 +16,7 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap"
     rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=8" />
+  <link rel="stylesheet" href="styles.css?v=9" />
 </head>
 
 <body>
@@ -67,21 +67,21 @@
         and 0-to-1 Products—From Hands-On Code to Org-Wide Scale.
       </h1>
       <p class="hero-sub">
-        12+ years across startups, midsize firms, and global enterprises. Whether operating as a hands-on Principal Architect / Forward Deployed Engineer, leading engineering organizations, or taking products from zero to launch, I bridge deep quality engineering with production AI.
+        12+ years across startups, midsize firms, and global enterprises (including Rakuten, Appistoki, and Zapr). Whether operating as a hands-on Principal Architect / Forward Deployed Engineer, leading engineering organizations, or taking products from zero to launch, I bridge deep quality engineering with production AI.
       </p>
       <div class="hero-stats">
         <div class="hstat"><span class="hstat-num" data-target="12">0</span><span class="hstat-label">Years Experience</span></div>
         <div class="hstat"><span class="hstat-num" data-target="4">0</span><span class="hstat-label">Core Tracks</span></div>
-        <div class="hstat"><span class="hstat-num" data-target="11">0</span><span class="hstat-label">OSS AI Tools</span></div>
+        <div class="hstat"><span class="hstat-num" data-target="12">0</span><span class="hstat-label">OSS AI Tools</span></div>
         <div class="hstat"><span class="hstat-num" data-target="87">0</span><span class="hstat-label">% Token Cut (Measured)</span></div>
       </div>
 
       <div class="role-lens-pills" aria-label="Role-Lens Quick Navigation">
-        <a href="#track-ai" class="lens-pill">AI &amp; FDE</a>
-        <a href="#track-sdet" class="lens-pill">SDET &amp; Quality Architecture</a>
-        <a href="#lead" class="lens-pill">Engineering Leadership</a>
-        <a href="#product" class="lens-pill">0-to-1 Product Mindset</a>
+        <a href="#operating-model" class="lens-pill">4-Pillar Operating Model</a>
+        <a href="#runbooks" class="lens-pill">FDE Reality &amp; Runbooks</a>
+        <a href="#playbook" class="lens-pill">Builder Playbook (Interactive)</a>
         <a href="#projects" class="lens-pill lens-pill-accent">Field Case Studies →</a>
+        <a href="#footer-governance" class="lens-pill">Open-Source Governance</a>
       </div>
     </div>
     <div class="hero-scroll">
@@ -172,14 +172,33 @@
       </div>
 
       <div class="pillar-tabs" role="tablist" aria-label="Filter projects by career track">
-        <button class="ptab active" data-track="all">All (12)</button>
+        <button class="ptab active" data-track="all">All (13)</button>
         <button class="ptab" data-track="ai-fde">AI &amp; FDE</button>
         <button class="ptab" data-track="sdet-quality">SDET &amp; Quality</button>
         <button class="ptab" data-track="product-0to1">0-to-1 Products</button>
+        <button class="ptab" data-track="systems-lead">Systems &amp; Leadership</button>
       </div>
 
       <div class="case-grid" id="projectsGrid">
         <!-- Rendered dynamically from app.js -->
+      </div>
+
+      <div class="upstream-strip">
+        <div class="upstream-head">
+          <span class="section-tag">Upstream Open-Source Contributions</span>
+          <h3>Target Ecosystem Engagement</h3>
+        </div>
+        <div class="upstream-items">
+          <a href="https://github.com/microsoft/playwright-mcp" target="_blank" rel="noopener" class="upstream-pill">
+            <strong>microsoft/playwright-mcp</strong> <span>Browser Automation &amp; MCP</span>
+          </a>
+          <a href="https://github.com/modelcontextprotocol/servers" target="_blank" rel="noopener" class="upstream-pill">
+            <strong>modelcontextprotocol/servers</strong> <span>MCP Server Ecosystem</span>
+          </a>
+          <a href="https://github.com/confident-ai/deepeval" target="_blank" rel="noopener" class="upstream-pill">
+            <strong>confident-ai/deepeval</strong> <span>LLM Evaluation &amp; G-Eval</span>
+          </a>
+        </div>
       </div>
     </div>
   </section>
@@ -456,7 +475,7 @@
   <!-- BUILDER & OPEN-SOURCE ETHOS FOOTER -->
   <footer class="footer">
     <div class="container footer-inner">
-      <div class="ospo-callout">
+      <div class="ospo-callout" id="footer-governance">
         <div class="ospo-title">Open-Source Governance &amp; Enterprise Adoption Readiness</div>
         <p class="footer-ethos">
           All core runtimes &amp; proxies ship under <strong>Apache-2.0</strong> (with explicit patent grant + <code>NOTICE</code>) and CLI/CI actions under <strong>MIT</strong>—backed by documented threat models (<code>SECURITY.md</code>), <strong>Zero-Egress</strong> defaults, automated secret/audit CI workflows, and CycloneDX <strong>SBOM</strong> artifacts on release tags for fast InfoSec/POV sign-off.
@@ -488,7 +507,7 @@
     </div>
   </div>
 
-  <script src="app.js?v=7"></script>
+  <script src="app.js?v=8"></script>
   <script src="playbook.js?v=2"></script>
   <script src="runbooks.js?v=1"></script>
 </body>

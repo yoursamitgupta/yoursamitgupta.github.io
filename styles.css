@@ -2205,3 +2205,65 @@ body {
 .ospo-links {
   margin-top: 4px;
 }
+
+/* =========================================================
+   UPSTREAM OPEN-SOURCE CONTRIBUTIONS STRIP
+   ========================================================= */
+
+.upstream-strip {
+  margin-top: 32px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 22px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.upstream-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.upstream-head h3 {
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.upstream-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.upstream-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 14px;
+  border-radius: 10px;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  text-decoration: none;
+  font-size: 0.82rem;
+  color: var(--text);
+  transition: var(--transition);
+}
+
+.upstream-pill strong {
+  font-family: 'JetBrains Mono', monospace;
+  color: #a5b4fc;
+}
+
+.upstream-pill span {
+  color: var(--text3);
+  font-size: 0.76rem;
+}
+
+.upstream-pill:hover {
+  border-color: var(--accent);
+  transform: translateY(-2px);
+}
