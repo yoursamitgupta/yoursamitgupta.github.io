@@ -16,7 +16,7 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap"
     rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=6" />
+  <link rel="stylesheet" href="styles.css?v=7" />
 </head>
 
 <body>
@@ -35,6 +35,7 @@
         <a href="#lead">Leadership</a>
         <a href="#learn">AI Lab</a>
         <a href="#playbook">Builder Playbook</a>
+        <a href="#runbooks">Architecture Runbooks</a>
         <a href="#contact">Contact</a>
       </div>
       <button class="nav-menu-btn" id="menuBtn" aria-label="Menu">☰</button>
@@ -47,6 +48,7 @@
       <a href="#lead">Leadership</a>
       <a href="#learn">AI Lab</a>
       <a href="#playbook">Builder Playbook</a>
+      <a href="#runbooks">Architecture Runbooks</a>
       <a href="#contact">Contact</a>
     </div>
   </nav>
@@ -358,6 +360,55 @@
     </div>
   </section>
 
+  <!-- FIELD ARCHITECTURE & FDE REALITY KNOWLEDGE BASE -->
+  <section class="section runbooks-section" id="runbooks">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-tag">Field Knowledge Base</div>
+        <h2>Field Architecture &amp; FDE Reality Knowledge Base</h2>
+        <p>Every claim in my headline backed by field execution—what Forward Deployed Engineering actually looks like in production, plus concrete runbooks across all 4 pillars.</p>
+      </div>
+
+      <!-- SUB-SECTION A: MYTH VS. PRODUCTION REALITY -->
+      <div class="rb-subhead">
+        <h3>Sub-Section A · What Forward Deployed Engineering (FDE) Actually Is</h3>
+        <p>Click any card to toggle between common misconception and production field reality.</p>
+      </div>
+      <div class="myth-grid" id="mythGrid"></div>
+
+      <!-- DAY-IN-THE-FIELD EXECUTION LOOP -->
+      <div class="field-loop" aria-label="Day-in-the-Field Execution Loop">
+        <div class="field-loop-title">Day-in-the-Field Execution Loop</div>
+        <div class="field-loop-steps">
+          <div class="fl-step"><span>01</span>Uncover Real Bottleneck (Discovery)</div>
+          <div class="fl-arrow">→</div>
+          <div class="fl-step"><span>02</span>Map Legacy &amp; Security Boundaries</div>
+          <div class="fl-arrow">→</div>
+          <div class="fl-step"><span>03</span>Ship Thin-Edge MVP + Deterministic Guardrails</div>
+          <div class="fl-arrow">→</div>
+          <div class="fl-step"><span>04</span>Prove ROI via Eval Benchmarks (POV)</div>
+          <div class="fl-arrow">→</div>
+          <div class="fl-step"><span>05</span>Harden for Org Scale</div>
+        </div>
+      </div>
+
+      <!-- SUB-SECTION B: PRACTICAL ENGINEERING RUNBOOKS -->
+      <div class="rb-subhead" style="margin-top:48px">
+        <h3>Sub-Section B · Practical Engineering Runbooks: Proof Behind the 4 Pillars</h3>
+        <p>Select a pillar to inspect its architecture flow, practical checklist, and production artifact snippet.</p>
+      </div>
+
+      <div class="pillar-tabs" id="runbookTabs" role="tablist" aria-label="Engineering Runbook Pillars">
+        <button class="ptab active" data-rb="reliable" type="button">1. Reliable Systems</button>
+        <button class="ptab" data-rb="autonomous" type="button">2. Autonomous AI</button>
+        <button class="ptab" data-rb="zero-to-one" type="button">3. 0-to-1 Products</button>
+        <button class="ptab" data-rb="org-scale" type="button">4. Code to Org Scale</button>
+      </div>
+
+      <div class="learn-stage" id="runbookStage"></div>
+    </div>
+  </section>
+
   <!-- CONTACT -->
   <section class="section contact-section" id="contact">
     <div class="container">
@@ -433,6 +484,7 @@
 
   <script src="app.js?v=6"></script>
   <script src="playbook.js?v=2"></script>
+  <script src="runbooks.js?v=1"></script>
 </body>
 
 </html>
