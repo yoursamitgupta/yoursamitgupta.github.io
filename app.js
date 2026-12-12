@@ -433,6 +433,35 @@ const CASE_STUDIES = [
       'Runs deterministic schema, regex, and cosine checks locally before ever invoking a local Ollama model, keeping CI suites fast and deterministic.',
   },
   {
+    id: 'ai-eval-gate',
+    pillar: 'evals',
+    featured: true,
+    icon: '⚖️',
+    title: 'ai-eval-gate',
+    badges: ['MIT', 'GitHub Action + Python'],
+    constraint:
+      'Pull Requests modifying prompts or RAG pipelines ship silent JSON schema and latency regressions without automated PR comments.',
+    architecture:
+      'Standalone GitHub Action (action.yml) + Python CLI evaluating golden-dataset.jsonl + eval-gate.yaml (schema, policy regex, p95 latency, optional Ollama judge) and posting PR regression reports.',
+    metrics: [
+      { label: '500 cases in 0.79ms · 0.00ms p95', kind: 'measured' },
+      { label: 'MIT · Zero-Egress', kind: 'measured' },
+    ],
+    quickstart: 'pip install ai-eval-gate && ai-eval-gate demo',
+    repo: 'yoursamitgupta/ai-eval-gate',
+    repoUrl: 'https://github.com/yoursamitgupta/ai-eval-gate',
+    demoUrl: 'https://github.com/yoursamitgupta/ai-eval-gate#60-second-quickstart',
+    adrDiagram: `PR Trigger ──▶ ai-eval-gate (action.yml + Python CLI)
+                      │
+                      ▼
+       golden-dataset.jsonl + eval-gate.yaml
+                      │
+                      ▼
+     PASS / FAIL Markdown Comment on Pull Request`,
+    tradeoffs:
+      'Composite GitHub Action + pure-Python stdlib core keeps CI setup under 10 seconds with zero heavy dependencies.',
+  },
+  {
     id: 'promptspec',
     pillar: 'evals',
     featured: true,
@@ -544,6 +573,11 @@ const CASE_STUDIES = [
 ];
 
 const TRACK_META = {
+  'ai-eval-gate': {
+    tracks: ['sdet-quality', 'ai-fde', 'systems-lead'],
+    labels: ['SDET & Quality Architecture', 'AI & FDE', 'Systems & Leadership'],
+    trust: { license: 'MIT', privacy: 'Zero-Egress', security: 'SECURITY.md + SBOM' },
+  },
   'robotframework-aiguard': {
     tracks: ['sdet-quality', 'ai-fde', 'systems-lead'],
     labels: ['SDET & Quality Architecture', 'AI & FDE', 'Systems & Leadership'],
