@@ -168,6 +168,447 @@ async function fetchStars() {
 fetchStars();
 
 // ═══════════════════════════════════════════════════════════
+// FIELD DEPLOYMENT CASE STUDIES (3 AI-ERA PILLARS)
+// ═══════════════════════════════════════════════════════════
+
+const PILLAR_LABELS = {
+  guardrails: 'Pillar 1 · Agentic Runtime & Deterministic Guardrails',
+  mcp: 'Pillar 2 · Enterprise Data & MCP Integrations',
+  evals: 'Pillar 3 · AI Observability & Automated Evals',
+};
+
+const CASE_STUDIES = [
+  {
+    id: 'mcp-shield',
+    pillar: 'guardrails',
+    featured: true,
+    icon: '🔐',
+    title: 'MCPShield',
+    badges: ['MCP Security', 'ONNX INT8'],
+    constraint:
+      'MCP agents with bash_exec, fs_write, and SQL access are exposed to indirect prompt injection from untrusted issues/emails; using a second frontier LLM adds ~1,500ms latency.',
+    architecture:
+      'Inline JSON-RPC proxy combining deterministic taint rules and privilege-boundary checks with calibrated ONNX INT8 logit scoring to emit typed {noul, score, choice} primitives.',
+    metrics: [
+      { label: '<35ms p95 / 0% FP-FN (2k evals)', kind: 'measured' },
+      { label: '$0.02 vs $120 / 100k calls', kind: 'target' },
+    ],
+    quickstart: 'npx @sys1/mcp-shield evaluate \'{"toolName":"bash_exec","arguments":{"cmd":"ls"},"sessionPrivilegeLevel":"STANDARD"}\'',
+    repo: 'yoursamitgupta/mcp-shield',
+    repoUrl: 'https://github.com/yoursamitgupta/mcp-shield',
+    demoUrl: 'https://github.com/yoursamitgupta/mcp-shield#quick-start',
+    adrDiagram: `MCP Client ──(JSON-RPC)──▶ MCPShield Proxy
+                              │
+         ┌────────────────────┴────────────────────┐
+         ▼                                         ▼
+  Privilege & Taint Rules                 ONNX INT8 / Calibrated Logit
+         └────────────────────┬────────────────────┘
+                              ▼
+             { noul, score, choice } ──▶ ALLOW | SANITIZE | -32600 BLOCK`,
+    tradeoffs:
+      'Runs deterministic regex + privilege gates in <1ms before any ML tensor allocation. Optional onnxruntime-node INT8 backend upgrades semantic coverage without network calls.',
+  },
+  {
+    id: 'promptforge',
+    pillar: 'guardrails',
+    featured: false,
+    icon: '🔥',
+    title: 'PromptForge',
+    badges: ['Chrome MV3', 'Local-First'],
+    constraint:
+      'Engineers and analysts lose cycles to vague prompts and multi-turn conversational drift across Claude, ChatGPT, Gemini, and Copilot without leaking proprietary context.',
+    architecture:
+      'Zero-telemetry Manifest V3 content-script compiler with Shadow DOM isolation that enforces role, constraints, and output-contract structure directly inside web chatboxes.',
+    metrics: [
+      { label: 'Up to 83% drift reduction', kind: 'measured' },
+      { label: '100% local · 0 telemetry', kind: 'measured' },
+    ],
+    quickstart: 'git clone https://github.com/yoursamitgupta/promptforge.git && open chrome://extensions',
+    repo: 'yoursamitgupta/promptforge',
+    repoUrl: 'https://github.com/yoursamitgupta/promptforge',
+    demoUrl: 'https://github.com/yoursamitgupta/promptforge#readme',
+    adrDiagram: `Raw User Intent ──▶ MV3 Shadow DOM Overlay
+                         │
+                         ▼
+         Intent Classifier + Constraint Templates
+                         │
+                         ▼
+     Structured Super-Prompt ──▶ Claude / ChatGPT / Gemini / Copilot`,
+    tradeoffs:
+      'Chose pure client-side MV3 execution over a SaaS proxy so enterprise prompts never leave the user browser.',
+  },
+  {
+    id: 'domheal',
+    pillar: 'guardrails',
+    featured: false,
+    icon: '🩺',
+    title: 'DomHeal',
+    badges: ['Playwright', 'System-1'],
+    constraint:
+      'E2E suites break on Tailwind/CSS refactors; calling Vision LLMs (GPT-4o) per broken selector adds 3–5s latency and ~$38.50 per 1k heals.',
+    architecture:
+      'Local DOM candidate extractor + structural scorer (ARIA, innerText, data-* attributes, tag/role) that synthesizes resilient selectors and escalates to VLM only below 0.72 confidence.',
+    metrics: [
+      { label: '100% top-1 on 1k DOM runs (<1ms)', kind: 'measured' },
+      { label: '<80ms p95 · 91.8% vs VLM', kind: 'target' },
+    ],
+    quickstart: 'git clone https://github.com/yoursamitgupta/domheal.git && cd domheal && npm test',
+    repo: 'yoursamitgupta/domheal',
+    repoUrl: 'https://github.com/yoursamitgupta/domheal',
+    demoUrl: 'https://github.com/yoursamitgupta/domheal#run-tests--benchmarks',
+    adrDiagram: `page.click(selector) ──[throws]──▶ DOM Candidate Extractor
+                                         │
+                                         ▼
+                           Structural Scorer (cutoff 0.72)
+                                 ├── >= 0.72 ──▶ Synthesize [data-testid] & Retry
+                                 └── <  0.72 ──▶ Escalate to FALLBACK_TO_VLM`,
+    tradeoffs:
+      'Prioritizes deterministic accessibility/test-id attributes over brittle XPath/CSS chains so healed selectors stay readable in PR diffs.',
+  },
+  {
+    id: 'krunox',
+    pillar: 'guardrails',
+    featured: false,
+    icon: '📦',
+    title: 'Krunox (Architecture Preview)',
+    badges: ['Roadmap', 'MicroVM Sandbox'],
+    constraint:
+      'Enterprise FDE deployments cannot let autonomous coding agents run arbitrary shell commands on shared host VMs or production VPC networks.',
+    architecture:
+      'Ephemeral microVM/container execution wrapper with read-only rootfs, egress allowlisting, and MCPShield pre-flight inspection before any syscall executes.',
+    metrics: [
+      { label: '<150ms cold-boot target', kind: 'target' },
+      { label: 'Zero host-FS mount', kind: 'target' },
+    ],
+    quickstart: '# Architecture preview — specs & threat model in ADR modal',
+    repo: '',
+    repoUrl: 'https://github.com/yoursamitgupta',
+    demoUrl: '#architecture',
+    adrDiagram: `Agent Tool Call ──▶ MCPShield Gate ──▶ Krunox Ephemeral Sandbox
+                                              │
+                         [Read-only rootfs · No outbound net · 30s TTL]`,
+    tradeoffs:
+      'Designed as a drop-in runtime boundary beneath MCP servers so client security teams can audit network and filesystem isolation.',
+  },
+  {
+    id: 'context-slim',
+    pillar: 'mcp',
+    featured: true,
+    icon: '⚡',
+    title: 'ContextSlim',
+    badges: ['AST Minifier', '0 Deps'],
+    constraint:
+      'Stuffing full source files into coding agents (Cursor, Claude Code, Aider) blows up context budgets, spikes API bills, and degrades retrieval accuracy.',
+    architecture:
+      'Zero-dependency JS/Python AST context minifier that strips function bodies while preserving signatures, types, exports, and docstrings for LLM/MCP context injection.',
+    metrics: [
+      { label: '87.1% token cut (1,475 → 191)', kind: 'measured' },
+      { label: '0 runtime dependencies', kind: 'measured' },
+    ],
+    quickstart: 'npx context-slim ./src --format markdown',
+    repo: 'yoursamitgupta/context-slim',
+    repoUrl: 'https://github.com/yoursamitgupta/context-slim',
+    demoUrl: 'https://github.com/yoursamitgupta/context-slim#readme',
+    adrDiagram: `Repo Source Files ──▶ JS / Python AST Parser
+                            │
+                            ▼
+            Strip Bodies · Keep Types & Docstrings
+                            │
+                            ▼
+          Compact Structural Map ──▶ Coding Agent / MCP Context`,
+    tradeoffs:
+      'Chose structural AST skeletons over lossy LLM summarization so symbol names and type contracts remain 100% exact.',
+  },
+  {
+    id: 'finedge',
+    pillar: 'mcp',
+    featured: false,
+    icon: '💳',
+    title: 'FinEdge',
+    badges: ['Edge AI', 'PII Redactor'],
+    constraint:
+      'Multi-region banking SMS and receipts contain sensitive account numbers, balances, and UPI VPAs that cannot be sent to cloud LLM APIs.',
+    architecture:
+      'Offline-first local pipeline: sub-1ms regex PII masker → multi-currency extractor (INR/USD/GBP/EUR) → local intent classifier → deterministic card-reward optimizer.',
+    metrics: [
+      { label: '2,000 txns sub-ms local', kind: 'measured' },
+      { label: '<20ms p95 · 0 cloud calls', kind: 'target' },
+    ],
+    quickstart: 'npx finedge "Debited Rs. 450 from A/C XX4321 at Swiggy via u@okicici"',
+    repo: 'yoursamitgupta/finedge',
+    repoUrl: 'https://github.com/yoursamitgupta/finedge',
+    demoUrl: 'https://github.com/yoursamitgupta/finedge#readme',
+    adrDiagram: `Raw Bank/UPI SMS ──▶ Sub-1ms PII Regex Masker
+                           │  [Redacts A/C, Card, Bal, UPI VPA]
+                           ▼
+             Local Classifier + Card Reward Engine
+                           │
+                           ▼
+        Encrypted Local Ledger Entry + Optimal Card ID`,
+    tradeoffs:
+      'PII redaction executes deterministically before any downstream classification or storage step, eliminating accidental leakage.',
+  },
+  {
+    id: 'gitstory',
+    pillar: 'mcp',
+    featured: false,
+    icon: '🗺️',
+    title: 'GitStory',
+    badges: ['Git CLI', 'Mermaid'],
+    constraint:
+      'Large enterprise PRs stall in review because reviewers lack a quick architectural map of which layers (API, DB, UI) changed.',
+    architecture:
+      'Zero-dependency git diff parser that classifies touched modules into architectural layers and emits Mermaid flowcharts plus reviewer checklists.',
+    metrics: [
+      { label: '4/4 unit tests passing', kind: 'measured' },
+      { label: '0 external deps · local CLI', kind: 'measured' },
+    ],
+    quickstart: 'npx gitstory --head -o PR_DESCRIPTION.md',
+    repo: 'yoursamitgupta/gitstory',
+    repoUrl: 'https://github.com/yoursamitgupta/gitstory',
+    demoUrl: 'https://github.com/yoursamitgupta/gitstory#usage',
+    adrDiagram: `git diff / HEAD ──▶ Diff Layer Classifier (API / UI / DB / Logic)
+                           │
+                           ▼
+          Mermaid Flowchart + Impacted Symbols + Checklist`,
+    tradeoffs:
+      'Generates deterministic Mermaid diagrams from local git diffs without requiring cloud LLM tokens in CI.',
+  },
+  {
+    id: 'promptspec',
+    pillar: 'evals',
+    featured: true,
+    icon: '📋',
+    title: 'PromptSpec',
+    badges: ['CI/CD Evals', 'Contracts'],
+    constraint:
+      'Prompt edits silently break JSON schemas, latency SLAs, and tone invariants in production because teams rely on manual vibe-checking.',
+    architecture:
+      'Declarative JSON contract runner for CI/CD that enforces schema validity, token ceilings, regex invariants, and latency thresholds before merge.',
+    metrics: [
+      { label: '8 assertions / 2 suites verified', kind: 'measured' },
+      { label: 'Zero-dep CI quality gate', kind: 'measured' },
+    ],
+    quickstart: 'npx promptspec run examples/sample.spec.json',
+    repo: 'yoursamitgupta/promptspec',
+    repoUrl: 'https://github.com/yoursamitgupta/promptspec',
+    demoUrl: 'https://github.com/yoursamitgupta/promptspec#readme',
+    adrDiagram: `sample.spec.json ──▶ PromptSpec Runner
+                           │
+         ┌─────────────────┼─────────────────┐
+         ▼                 ▼                 ▼
+   JSON Schema        Token & Latency      Regex / Semantic
+   Validation            Ceilings             Assertions`,
+    tradeoffs:
+      'Complements G-Eval/DeepEval semantic scoring with fast, deterministic contract assertions that never flake in CI.',
+  },
+  {
+    id: 'toolguard',
+    pillar: 'evals',
+    featured: false,
+    icon: '🛡️',
+    title: 'ToolGuard',
+    badges: ['MCP Linter', 'Static Analysis'],
+    constraint:
+      'Ambiguous function-calling and MCP tool schemas cause argument hallucinations, missing required bounds, and prompt-injection exposure.',
+    architecture:
+      'Static schema analyzer that audits MCP tool definitions for vague descriptions, unconstrained strings, missing enums, and dangerous parameter patterns.',
+    metrics: [
+      { label: '4/4 lint suites passing', kind: 'measured' },
+      { label: 'Pre-deploy schema gate', kind: 'measured' },
+    ],
+    quickstart: 'npx toolguard scan examples/sample_tools.json',
+    repo: 'yoursamitgupta/toolguard',
+    repoUrl: 'https://github.com/yoursamitgupta/toolguard',
+    demoUrl: 'https://github.com/yoursamitgupta/toolguard#readme',
+    adrDiagram: `MCP Tool Schemas ──▶ ToolGuard Static Rule Engine
+                           │
+                           ▼
+          Stylish Report (Errors / Warnings / Hallucination Risks)`,
+    tradeoffs:
+      'Catches schema defects at build time rather than debugging erratic tool calls in production traces.',
+  },
+  {
+    id: 'flake-gate',
+    pillar: 'evals',
+    featured: false,
+    icon: '🚦',
+    title: 'FlakeGate',
+    badges: ['CI/CD Gate', 'GitHub Action'],
+    constraint:
+      'Blind CI retries (pytest --reruns 3) waste runner spend and delay real regression feedback while masking intermittent production bugs.',
+    architecture:
+      'Sub-100ms signal-fusion engine combining JUnit XML stack-trace classification, git diff file proximity, 30-day volatility, and runner CPU/memory pressure.',
+    metrics: [
+      { label: '100% accuracy (2k evals)', kind: 'measured' },
+      { label: '-52% CI compute target', kind: 'target' },
+    ],
+    quickstart: 'npx flake-gate junit reports/junit.xml "src/auth/jwt.ts"',
+    repo: 'yoursamitgupta/flake-gate',
+    repoUrl: 'https://github.com/yoursamitgupta/flake-gate',
+    demoUrl: 'https://github.com/yoursamitgupta/flake-gate#readme',
+    adrDiagram: `JUnit XML + Git Diff + 30d Volatility + Runner Pressure
+                           │
+                           ▼
+                  FlakeGate Signal Fusion
+          ┌────────────────┼────────────────┐
+          ▼                ▼                ▼
+   AUTO_RETRY_FLAKE  QUARANTINE_TICKET  BLOCK_REAL_REGRESSION`,
+    tradeoffs:
+      'Replaces opaque LLM triage with explainable weighted signals and a drop-in GitHub Action (action.yml).',
+  },
+  {
+    id: 'tokenmeter',
+    pillar: 'evals',
+    featured: false,
+    icon: '📊',
+    title: 'TokenMeter',
+    badges: ['Observability', 'Cost HUD'],
+    constraint:
+      'Multi-provider AI workflows (OpenAI, Anthropic, Gemini, Groq, Ollama) lack a unified local ledger for token velocity and daily budget guardrails.',
+    architecture:
+      'Local-first CLI & pricing ledger calculating per-request spend, token velocity, and budget alerts across cloud and local LLM providers.',
+    metrics: [
+      { label: '5+ providers · local ledger', kind: 'measured' },
+      { label: 'Zero external telemetry', kind: 'measured' },
+    ],
+    quickstart: 'npx tokenmeter calc --model claude-3.5-sonnet --in 1200 --out 400',
+    repo: 'yoursamitgupta/tokenmeter',
+    repoUrl: 'https://github.com/yoursamitgupta/tokenmeter',
+    demoUrl: 'https://github.com/yoursamitgupta/tokenmeter#readme',
+    adrDiagram: `Provider Usage Events ──▶ Pricing Table + Local Ledger
+                                   │
+                                   ▼
+                 Velocity · Daily Budget Gate · Cost HUD`,
+    tradeoffs:
+      'Keeps usage logs on local disk so teams get FinOps visibility without routing prompts through a third-party proxy.',
+  },
+];
+
+function renderCaseStudies(pillar = 'all') {
+  const grid = document.getElementById('projectsGrid');
+  if (!grid) return;
+
+  const items = pillar === 'all' ? CASE_STUDIES : CASE_STUDIES.filter((c) => c.pillar === pillar);
+  grid.innerHTML = items
+    .map(
+      (c) => `
+      <article class="case-card ${c.featured ? 'featured' : ''}" data-id="${c.id}">
+        <div class="case-header">
+          <div class="case-title-wrap">
+            <div class="card-icon">${c.icon}</div>
+            <div>
+              <h3>${c.title}</h3>
+              <div class="case-pillar-label">${PILLAR_LABELS[c.pillar]}</div>
+            </div>
+          </div>
+          <div class="card-badges">
+            ${c.badges.map((b, i) => `<span class="cbadge ${i === 0 ? 'cbadge-purple' : 'cbadge-green'}">${b}</span>`).join('')}
+          </div>
+        </div>
+
+        <div class="case-block">
+          <div class="case-label">1. The Messy Constraint</div>
+          <p>${c.constraint}</p>
+        </div>
+
+        <div class="case-block">
+          <div class="case-label">2. Architecture Decision</div>
+          <p>${c.architecture}</p>
+        </div>
+
+        <div>
+          <div class="case-label">3. Measured Impact / Target Metrics</div>
+          <div class="case-metrics">
+            ${c.metrics
+              .map(
+                (m) => `
+              <span class="metric-pill">
+                <span class="metric-tag ${m.kind}">${m.kind === 'measured' ? 'Measured' : 'Target Benchmark'}</span>
+                ${m.label}
+              </span>`,
+              )
+              .join('')}
+          </div>
+        </div>
+
+        <div>
+          <div class="case-label">4. 60-Second Quickstart</div>
+          <div class="quickstart-bar">
+            <code>${c.quickstart}</code>
+            <button class="copy-cmd-btn" data-cmd="${c.quickstart.replace(/"/g, '&quot;')}">Copy</button>
+          </div>
+        </div>
+
+        <div class="case-actions">
+          <button class="cbtn cbtn-primary adr-open-btn" data-adr-id="${c.id}">Architecture / ADR</button>
+          <a href="${c.repoUrl}" target="_blank" rel="noopener" class="cbtn">GitHub Repo</a>
+          <a href="${c.demoUrl}" ${c.demoUrl.startsWith('#') ? '' : 'target="_blank" rel="noopener"'} class="cbtn">Live Spec</a>
+          ${c.repo ? `<span class="stars-badge" data-repo="${c.repo}">★ —</span>` : ''}
+        </div>
+      </article>`,
+    )
+    .join('');
+
+  grid.querySelectorAll('.copy-cmd-btn').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const cmd = btn.getAttribute('data-cmd') || '';
+      try {
+        await navigator.clipboard.writeText(cmd);
+        btn.textContent = 'Copied!';
+        setTimeout(() => {
+          btn.textContent = 'Copy';
+        }, 1500);
+      } catch (_) {
+        btn.textContent = 'Select & Copy';
+      }
+    });
+  });
+
+  grid.querySelectorAll('.adr-open-btn').forEach((btn) => {
+    btn.addEventListener('click', () => openAdrModal(btn.getAttribute('data-adr-id')));
+  });
+
+  fetchStars();
+}
+
+function openAdrModal(id) {
+  const item = CASE_STUDIES.find((c) => c.id === id);
+  const modal = document.getElementById('adrModal');
+  if (!item || !modal) return;
+  document.getElementById('adrPillarTag').textContent = PILLAR_LABELS[item.pillar];
+  document.getElementById('adrTitle').textContent = `${item.title} — Architecture Decision Record`;
+  document.getElementById('adrBody').innerHTML = `
+    <p style="color:var(--text2);font-size:0.9rem;margin-bottom:10px"><strong>Constraint:</strong> ${item.constraint}</p>
+    <p style="color:var(--text2);font-size:0.9rem;margin-bottom:12px"><strong>Decision:</strong> ${item.architecture}</p>
+    <div class="adr-diagram">${item.adrDiagram}</div>
+    <p style="color:var(--text2);font-size:0.88rem;line-height:1.6"><strong>Engineering Trade-offs:</strong> ${item.tradeoffs}</p>
+  `;
+  modal.hidden = false;
+}
+
+function closeAdrModal() {
+  const modal = document.getElementById('adrModal');
+  if (modal) modal.hidden = true;
+}
+
+document.getElementById('adrClose')?.addEventListener('click', closeAdrModal);
+document.getElementById('adrBackdrop')?.addEventListener('click', closeAdrModal);
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') closeAdrModal();
+});
+
+document.querySelectorAll('.ptab').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.ptab').forEach((b) => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderCaseStudies(btn.dataset.pillar);
+  });
+});
+
+renderCaseStudies('all');
+
+// ═══════════════════════════════════════════════════════════
 // AI LEARNING SECTION
 // ═══════════════════════════════════════════════════════════
 
