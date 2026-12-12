@@ -485,14 +485,66 @@ const CASE_STUDIES = [
   },
 ];
 
-function renderCaseStudies(pillar = 'all') {
+const TRACK_META = {
+  'mcp-shield': {
+    tracks: ['ai-fde', 'sdet-quality'],
+    labels: ['AI / FDE', 'Systems Architecture', 'Quality & Evals'],
+  },
+  promptforge: {
+    tracks: ['ai-fde', 'product-0to1'],
+    labels: ['AI / FDE', '0-to-1 Product'],
+  },
+  domheal: {
+    tracks: ['sdet-quality', 'ai-fde'],
+    labels: ['Quality & Evals', 'AI / FDE', 'Systems Architecture'],
+  },
+  krunox: {
+    tracks: ['ai-fde'],
+    labels: ['AI / FDE', 'Systems Architecture'],
+  },
+  'context-slim': {
+    tracks: ['ai-fde', 'product-0to1'],
+    labels: ['AI / FDE', 'Systems Architecture', '0-to-1 Product'],
+  },
+  finedge: {
+    tracks: ['product-0to1', 'ai-fde'],
+    labels: ['0-to-1 Product', 'AI / FDE', 'Systems Architecture'],
+  },
+  gitstory: {
+    tracks: ['sdet-quality', 'product-0to1'],
+    labels: ['Quality & Evals', '0-to-1 Product'],
+  },
+  promptspec: {
+    tracks: ['sdet-quality', 'ai-fde'],
+    labels: ['Quality & Evals', 'AI / FDE'],
+  },
+  toolguard: {
+    tracks: ['sdet-quality', 'ai-fde'],
+    labels: ['Quality & Evals', 'AI / FDE'],
+  },
+  'flake-gate': {
+    tracks: ['sdet-quality', 'ai-fde'],
+    labels: ['Quality & Evals', 'Systems Architecture'],
+  },
+  tokenmeter: {
+    tracks: ['ai-fde', 'product-0to1'],
+    labels: ['AI / FDE', '0-to-1 Product'],
+  },
+};
+
+function renderCaseStudies(track = 'all') {
   const grid = document.getElementById('projectsGrid');
   if (!grid) return;
 
-  const items = pillar === 'all' ? CASE_STUDIES : CASE_STUDIES.filter((c) => c.pillar === pillar);
+  const items =
+    track === 'all'
+      ? CASE_STUDIES
+      : CASE_STUDIES.filter((c) => (TRACK_META[c.id]?.tracks ?? []).includes(track));
   grid.innerHTML = items
     .map(
-      (c) => `
+      (c) => {
+        const trackLabels = TRACK_META[c.id]?.labels ?? [];
+        return `
       <article class="case-card ${c.featured ? 'featured' : ''}" data-id="${c.id}">
         <div class="case-header">
           <div class="case-title-wrap">
@@ -505,6 +557,10 @@ function renderCaseStudies(pillar = 'all') {
           <div class="card-badges">
             ${c.badges.map((b, i) => `<span class="cbadge ${i === 0 ? 'cbadge-purple' : 'cbadge-green'}">${b}</span>`).join('')}
           </div>
+        </div>
+
+        <div class="track-tags">
+          ${trackLabels.map((lbl) => `<span class="track-tag">${lbl}</span>`).join('')}
         </div>
 
         <div class="case-block">
@@ -546,7 +602,8 @@ function renderCaseStudies(pillar = 'all') {
           <a href="${c.demoUrl}" ${c.demoUrl.startsWith('#') ? '' : 'target="_blank" rel="noopener"'} class="cbtn">Live Spec</a>
           ${c.repo ? `<span class="stars-badge" data-repo="${c.repo}">★ —</span>` : ''}
         </div>
-      </article>`,
+      </article>`;
+      },
     )
     .join('');
 
@@ -602,7 +659,7 @@ document.querySelectorAll('.ptab').forEach((btn) => {
   btn.addEventListener('click', () => {
     document.querySelectorAll('.ptab').forEach((b) => b.classList.remove('active'));
     btn.classList.add('active');
-    renderCaseStudies(btn.dataset.pillar);
+    renderCaseStudies(btn.dataset.track);
   });
 });
 
