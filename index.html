@@ -34,6 +34,7 @@
         <a href="#architecture">Tech Matrix</a>
         <a href="#lead">Leadership</a>
         <a href="#learn">AI Lab</a>
+        <a href="#playbook">Builder Playbook</a>
         <a href="#contact">Contact</a>
       </div>
       <button class="nav-menu-btn" id="menuBtn" aria-label="Menu">☰</button>
@@ -45,6 +46,7 @@
       <a href="#architecture">Tech Matrix</a>
       <a href="#lead">Leadership</a>
       <a href="#learn">AI Lab</a>
+      <a href="#playbook">Builder Playbook</a>
       <a href="#contact">Contact</a>
     </div>
   </nav>
@@ -296,6 +298,66 @@
     </div>
   </section>
 
+  <!-- THE AI-ERA BUILDER'S PLAYBOOK -->
+  <section class="section playbook-section" id="playbook">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-tag">Interactive Gamified Module</div>
+        <h2>The AI-Era Builder's Playbook: Product, GTM &amp; Field Economics</h2>
+        <p>Master 18 battle-tested concepts and solve 6 real FDE/Product dilemmas. Progress saves automatically in your browser.</p>
+      </div>
+
+      <!-- GAMIFICATION HUD -->
+      <div class="playbook-hud" aria-live="polite">
+        <div class="hud-top">
+          <div class="hud-rank-wrap">
+            <span class="hud-label">Builder Rank</span>
+            <span class="rank-badge" id="pbRankBadge">Explorer</span>
+          </div>
+          <div class="hud-stats">
+            <span class="hud-stat"><strong id="pbConceptsCount">0</strong> / 18 Concepts Mastered</span>
+            <span class="hud-stat"><strong id="pbScenariosCount">0</strong> / 6 Scenarios Solved</span>
+            <span class="hud-stat">Streak: <strong id="pbStreak">0</strong> 🔥</span>
+          </div>
+          <button class="pb-reset-btn" id="pbResetBtn" type="button">Reset Progress</button>
+        </div>
+        <div class="hud-xp-row">
+          <div class="xp-bar-track" role="progressbar" aria-valuemin="0" aria-valuemax="2200" aria-valuenow="0" id="pbXpTrack">
+            <div class="xp-bar-fill" id="pbXpFill" style="width:0%"></div>
+          </div>
+          <span class="xp-text" id="pbXpText">0 / 2,200 XP</span>
+        </div>
+      </div>
+
+      <!-- COMPLETION REWARD BANNER (UNLOCKS AT 1,200+ XP) -->
+      <div class="reward-banner" id="pbRewardBanner" hidden>
+        <div class="reward-copy">
+          <strong>🏆 Rank Unlocked!</strong>
+          <span id="pbRewardText">You reached Forward Deployed Architect rank!</span>
+        </div>
+        <button class="btn btn-primary pb-copy-score" id="pbCopyScoreBtn" type="button">Copy Builder Scorecard</button>
+      </div>
+
+      <!-- MODE TOGGLE -->
+      <div class="playbook-modes" role="tablist" aria-label="Playbook Mode">
+        <button class="pb-mode-btn active" id="pbModeDeck" data-mode="deck" type="button">1. Interactive Concept Deck (18)</button>
+        <button class="pb-mode-btn" id="pbModeSim" data-mode="sim" type="button">2. Field Decision Simulator (6 Scenarios)</button>
+      </div>
+
+      <!-- CATEGORY FILTERS (MODE 1) -->
+      <div class="pillar-tabs playbook-filters" id="pbFilters">
+        <button class="ptab active" data-cat="all" type="button">All (18)</button>
+        <button class="ptab" data-cat="strategy" type="button">AI Product Strategy</button>
+        <button class="ptab" data-cat="economics" type="button">Unit Economics &amp; Pricing</button>
+        <button class="ptab" data-cat="gtm" type="button">GTM &amp; Developer Growth</button>
+        <button class="ptab" data-cat="fde" type="button">Enterprise FDE &amp; Trust</button>
+      </div>
+
+      <!-- INTERACTIVE STAGE -->
+      <div id="pbStage"></div>
+    </div>
+  </section>
+
   <!-- CONTACT -->
   <section class="section contact-section" id="contact">
     <div class="container">
@@ -370,6 +432,7 @@
   </div>
 
   <script src="app.js?v=5"></script>
+  <script src="playbook.js?v=1"></script>
 </body>
 
 </html>
