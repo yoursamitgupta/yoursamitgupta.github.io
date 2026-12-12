@@ -99,7 +99,7 @@ jobs:
 | :--------------- | :--------------------------------------- | :----------------------------------- |
 | Storage & State  | Single-node SQLite / local JSONL ledger  | Multi-region sharded Postgres        |
 | AI Execution     | Deterministic rules + semantic cache     | Custom 70B fine-tuning pipeline      |
-| Onboarding       | Zero-config CLI (`npm run demo`)         | Self-serve OAuth + billing portal    |
+| Onboarding       | Zero-config CLI (npm run demo)           | Self-serve OAuth + billing portal    |
 | Cost Control     | Ollama for formatting + token telemetry  | Dedicated GPU cluster autoscaling    |`,
     },
     'org-scale': {
