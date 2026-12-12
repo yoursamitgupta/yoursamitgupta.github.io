@@ -1,6 +1,6 @@
 /* =========================================================
    THE AI-ERA BUILDER'S PLAYBOOK — playbook.js
-   18 Curated Concepts + 6 Field Scenarios + localStorage HUD
+   AI-Lab-style interactive stage: 18 Concepts + 6 Scenarios
    ========================================================= */
 
 (function initBuilderPlaybook() {
@@ -15,7 +15,6 @@
   };
 
   const CONCEPTS = [
-    // Pillar A — AI Product Strategy
     {
       id: 'ttfv',
       cat: 'strategy',
@@ -61,8 +60,6 @@
       whyItMatters: 'Novelty AI tools churn in 14 days; habit-forming workflows become daily infrastructure.',
       example: 'Learned from shipping consumer products like Dekho & Jeeto Rewards at Zapr and local card-reward routing in FinEdge.',
     },
-
-    // Pillar B — Unit Economics & Pricing
     {
       id: 'inference-economics',
       cat: 'economics',
@@ -99,8 +96,6 @@
       whyItMatters: 'Fine-tuning a 70B model locks in stale knowledge and ops overhead when a 5ms rule or RAG fixture solves 90% of cases.',
       example: 'llm-smart-route handles formatting on local Ollama ($0) and reserves frontier APIs for complex reasoning.',
     },
-
-    // Pillar C — GTM & Developer Growth
     {
       id: 'plg-open-core',
       cat: 'gtm',
@@ -137,8 +132,6 @@
       whyItMatters: 'Experimental AI budgets freeze first; InfoSec, CI/CD, and FinOps budgets are permanent.',
       example: 'Framing PromptSpec as a CI/CD Release Quality Gate rather than a "prompt playground."',
     },
-
-    // Pillar D — Enterprise FDE & Trust
     {
       id: 'zero-egress',
       cat: 'fde',
@@ -263,15 +256,16 @@
         return {
           mode: parsed.mode === 'sim' ? 'sim' : 'deck',
           cat: parsed.cat || 'all',
+          conceptIdx: 0,
+          scenarioIdx: 0,
           mastered: Array.isArray(parsed.mastered) ? parsed.mastered : [],
           solved: Array.isArray(parsed.solved) ? parsed.solved : [],
           streak: Number.isFinite(parsed.streak) ? parsed.streak : 0,
-          expanded: {},
           answers: {},
         };
       }
     } catch (_) {}
-    return { mode: 'deck', cat: 'all', mastered: [], solved: [], streak: 0, expanded: {}, answers: {} };
+    return { mode: 'deck', cat: 'all', conceptIdx: 0, scenarioIdx: 0, mastered: [], solved: [], streak: 0, answers: {} };
   }
 
   let state = loadState();
@@ -333,66 +327,71 @@
 
   function renderDeck(stage) {
     const items = state.cat === 'all' ? CONCEPTS : CONCEPTS.filter((c) => c.cat === state.cat);
-    stage.innerHTML = `<div class="deck-grid">${items
-      .map((c) => {
-        const isMastered = state.mastered.includes(c.id);
-        const isOpen = Boolean(state.expanded[c.id]);
-        return `
-        <article class="concept-card ${isMastered ? 'mastered' : ''}" data-cid="${c.id}">
-          <button class="concept-front-btn" type="button" aria-expanded="${isOpen}">
-            <div class="concept-meta-row">
-              <span class="concept-cat-pill">${CATEGORY_LABELS[c.cat]}</span>
-              <span class="concept-xp-pill">${isMastered ? 'Mastered ✓ (+100 XP)' : '+100 XP'}</span>
-            </div>
-            <h3>${c.term}</h3>
-            <p class="concept-hook">${c.hook}</p>
-            <span class="concept-toggle-hint">${isOpen ? '▲ Hide Playbook Details' : '▼ Flip for Definition & Example'}</span>
+    if (state.conceptIdx >= items.length) state.conceptIdx = 0;
+    const c = items[state.conceptIdx];
+    const isMastered = state.mastered.includes(c.id);
+
+    stage.innerHTML = `
+      <div class="learn-stage">
+        <div class="concept-meta-row" style="margin-bottom:14px">
+          <span class="concept-cat-pill">${CATEGORY_LABELS[c.cat]}</span>
+          <span class="concept-xp-pill">${isMastered ? 'Mastered ✓ (+100 XP)' : '+100 XP'}</span>
+        </div>
+        <div class="concept-title">${c.term}</div>
+        <div class="concept-sub" style="margin-top:8px;margin-bottom:18px">${c.hook}</div>
+
+        <div class="concept-insight" style="display:flex;flex-direction:column;gap:10px">
+          <p class="concept-detail"><strong>AI-Era Definition:</strong> ${c.definition}</p>
+          <p class="concept-detail"><strong>Why It Matters (FDE / Builders):</strong> ${c.whyItMatters}</p>
+          <p class="concept-detail"><strong>Real-World Playbook Example:</strong> ${c.example}</p>
+        </div>
+
+        <div style="margin-top:18px;display:flex;flex-wrap:wrap;gap:12px;align-items:center">
+          <button class="master-btn ${isMastered ? 'is-mastered' : ''}" type="button" id="pbMasterBtn">
+            ${isMastered ? 'Mastered ✓ (+100 XP Earned)' : 'Mark as Mastered (+100 XP)'}
           </button>
-          <div class="concept-back" ${isOpen ? '' : 'hidden'}>
-            <p class="concept-detail"><strong>AI-Era Definition:</strong> ${c.definition}</p>
-            <p class="concept-detail"><strong>Why It Matters (FDE / Builders):</strong> ${c.whyItMatters}</p>
-            <p class="concept-detail"><strong>Real-World Playbook Example:</strong> ${c.example}</p>
-            <button class="master-btn ${isMastered ? 'is-mastered' : ''}" type="button" data-master-id="${c.id}">
-              ${isMastered ? 'Mastered ✓ (+100 XP Earned)' : 'Mark as Mastered (+100 XP)'}
-            </button>
-          </div>
-        </article>`;
-      })
-      .join('')}</div>`;
+        </div>
 
-    stage.querySelectorAll('.concept-front-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const cid = btn.closest('.concept-card')?.getAttribute('data-cid');
-        if (!cid) return;
-        state.expanded[cid] = !state.expanded[cid];
-        render();
-      });
-    });
+        <div class="step-controls">
+          <button class="step-btn" id="pbPrevConcept" ${state.conceptIdx === 0 ? 'disabled' : ''}>← Prev</button>
+          <button class="step-btn" id="pbNextConcept" ${state.conceptIdx === items.length - 1 ? 'disabled' : ''}>Next →</button>
+          <span class="step-indicator">${state.conceptIdx + 1} / ${items.length}</span>
+        </div>
+      </div>`;
 
-    stage.querySelectorAll('.master-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const cid = btn.getAttribute('data-master-id');
-        if (!cid || state.mastered.includes(cid)) return;
-        state.mastered.push(cid);
+    stage.querySelector('#pbMasterBtn')?.addEventListener('click', () => {
+      if (!state.mastered.includes(c.id)) {
+        state.mastered.push(c.id);
         state.streak += 1;
         saveState();
         render();
-      });
+      }
+    });
+    stage.querySelector('#pbPrevConcept')?.addEventListener('click', () => {
+      state.conceptIdx = Math.max(0, state.conceptIdx - 1);
+      render();
+    });
+    stage.querySelector('#pbNextConcept')?.addEventListener('click', () => {
+      state.conceptIdx = Math.min(items.length - 1, state.conceptIdx + 1);
+      render();
     });
   }
 
   function renderSimulator(stage) {
-    stage.innerHTML = `<div class="sim-grid">${SCENARIOS.map((sc) => {
-      const isSolved = state.solved.includes(sc.id);
-      const chosenIdx = state.answers[sc.id];
-      const hasAnswered = chosenIdx !== undefined;
-      return `
-      <article class="scenario-card ${isSolved ? 'solved' : ''}" data-sid="${sc.id}">
-        <div class="scenario-head">
+    if (state.scenarioIdx >= SCENARIOS.length) state.scenarioIdx = 0;
+    const sc = SCENARIOS[state.scenarioIdx];
+    const isSolved = state.solved.includes(sc.id);
+    const chosenIdx = state.answers[sc.id];
+    const hasAnswered = chosenIdx !== undefined;
+
+    stage.innerHTML = `
+      <div class="learn-stage">
+        <div class="concept-meta-row" style="margin-bottom:14px">
           <span class="concept-cat-pill">${sc.title}</span>
           <span class="concept-xp-pill">${isSolved ? 'Solved ✓ (+100 XP)' : '+100 XP'}</span>
         </div>
-        <p class="scenario-prompt">${sc.prompt}</p>
+        <div class="concept-title" style="font-size:1.2rem;line-height:1.45;margin-bottom:18px">${sc.prompt}</div>
+
         <div class="scenario-options">
           ${sc.options
             .map((opt, idx) => {
@@ -401,31 +400,34 @@
                 if (opt.correct) cls += ' opt-correct';
                 else if (chosenIdx === idx) cls += ' opt-wrong';
               }
-              return `<button class="${cls}" type="button" data-sid="${sc.id}" data-oidx="${idx}">${opt.text}</button>`;
+              return `<button class="${cls}" type="button" data-oidx="${idx}">${opt.text}</button>`;
             })
             .join('')}
         </div>
+
         ${
           hasAnswered
-            ? `<div class="scenario-feedback">
+            ? `<div class="scenario-feedback" style="margin-top:16px">
                 <strong>${sc.options[chosenIdx].correct ? 'Optimal Decision!' : 'Suboptimal Choice — Trade-off Analysis:'}</strong>
                 ${sc.tradeoff}
               </div>`
             : ''
         }
-      </article>`;
-    }).join('')}</div>`;
+
+        <div class="step-controls">
+          <button class="step-btn" id="pbPrevSim" ${state.scenarioIdx === 0 ? 'disabled' : ''}>← Prev Scenario</button>
+          <button class="step-btn" id="pbNextSim" ${state.scenarioIdx === SCENARIOS.length - 1 ? 'disabled' : ''}>Next Scenario →</button>
+          <span class="step-indicator">${state.scenarioIdx + 1} / ${SCENARIOS.length}</span>
+        </div>
+      </div>`;
 
     stage.querySelectorAll('.option-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
-        const sid = btn.getAttribute('data-sid');
         const oidx = Number(btn.getAttribute('data-oidx'));
-        const sc = SCENARIOS.find((s) => s.id === sid);
-        if (!sc) return;
-        state.answers[sid] = oidx;
+        state.answers[sc.id] = oidx;
         if (sc.options[oidx].correct) {
-          if (!state.solved.includes(sid)) {
-            state.solved.push(sid);
+          if (!state.solved.includes(sc.id)) {
+            state.solved.push(sc.id);
             state.streak += 1;
           }
         } else {
@@ -434,6 +436,15 @@
         saveState();
         render();
       });
+    });
+
+    stage.querySelector('#pbPrevSim')?.addEventListener('click', () => {
+      state.scenarioIdx = Math.max(0, state.scenarioIdx - 1);
+      render();
+    });
+    stage.querySelector('#pbNextSim')?.addEventListener('click', () => {
+      state.scenarioIdx = Math.min(SCENARIOS.length - 1, state.scenarioIdx + 1);
+      render();
     });
   }
 
@@ -470,13 +481,14 @@
   document.querySelectorAll('#pbFilters .ptab').forEach((btn) => {
     btn.addEventListener('click', () => {
       state.cat = btn.getAttribute('data-cat') || 'all';
+      state.conceptIdx = 0;
       saveState();
       render();
     });
   });
 
   document.getElementById('pbResetBtn')?.addEventListener('click', () => {
-    state = { mode: state.mode, cat: state.cat, mastered: [], solved: [], streak: 0, expanded: {}, answers: {} };
+    state = { mode: state.mode, cat: state.cat, conceptIdx: 0, scenarioIdx: 0, mastered: [], solved: [], streak: 0, answers: {} };
     saveState();
     render();
   });
