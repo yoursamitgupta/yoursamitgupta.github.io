@@ -297,6 +297,32 @@ const CASE_STUDIES = [
       'Prioritizes deterministic accessibility/test-id attributes over brittle XPath/CSS chains so healed selectors stay readable in PR diffs.',
   },
   {
+    id: 'infra-shift',
+    pillar: 'mcp',
+    featured: false,
+    icon: '🔄',
+    title: 'infra-shift',
+    badges: ['Apache-2.0', 'Zero-Egress CLI'],
+    constraint:
+      'Teams migrating off commercially restricted Docker, Terraform, or Redis licenses face manual config rewrites, rootless Podman port/socket breakages, and missing CI parity checks.',
+    architecture:
+      'Modular Python CLI (scan, migrate, verify, demo) translating Docker->Podman, Terraform->OpenTofu, and Redis->Valkey into .infrashift-out/ with MIGRATION_REPORT.md and parity verification.',
+    metrics: [
+      { label: '1.03ms p50 / 1.41ms p95 (100 repos)', kind: 'measured' },
+      { label: 'Apache-2.0 · 4/4 tests passing', kind: 'measured' },
+    ],
+    quickstart: 'git clone https://github.com/yoursamitgupta/infra-shift && cd infra-shift && PYTHONPATH=src python3 -m infrashift.cli demo',
+    repo: 'yoursamitgupta/infra-shift',
+    repoUrl: 'https://github.com/yoursamitgupta/infra-shift',
+    demoUrl: 'https://github.com/yoursamitgupta/infra-shift#60-second-quickstart',
+    adrDiagram: `Repository ──▶ Scanner ──▶ Track Plugins (docker | terraform | redis)
+                                  │
+                                  ▼
+              .infrashift-out/ + MIGRATION_REPORT.md ──▶ Parity Gate (verify)`,
+    tradeoffs:
+      'Zero external Python dependencies and non-destructive .infrashift-out/ output by default so teams can audit diffs before applying in-place.',
+  },
+  {
     id: 'context-slim',
     pillar: 'mcp',
     featured: true,
@@ -577,6 +603,11 @@ const TRACK_META = {
     tracks: ['sdet-quality', 'ai-fde'],
     labels: ['Quality & Evals', 'AI / FDE', 'Systems Architecture'],
     trust: { license: 'Apache-2.0', privacy: 'Zero-Egress', security: 'SECURITY.md + SBOM' },
+  },
+  'infra-shift': {
+    tracks: ['sdet-quality', 'systems-lead', 'product-0to1'],
+    labels: ['Systems & Leadership', 'SDET & Quality Architecture', '0-to-1 Product'],
+    trust: { license: 'Apache-2.0', privacy: 'Zero-Egress', security: 'SECURITY.md' },
   },
   'context-slim': {
     tracks: ['ai-fde', 'product-0to1', 'systems-lead'],
