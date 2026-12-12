@@ -520,50 +520,62 @@ const TRACK_META = {
   'mcp-shield': {
     tracks: ['ai-fde', 'sdet-quality'],
     labels: ['AI & FDE', 'SDET & Quality Architecture', 'Systems & Leadership'],
+    trust: { license: 'Apache-2.0', privacy: 'Zero-Egress', security: 'SECURITY.md + SBOM' },
   },
   'llm-smart-route': {
     tracks: ['ai-fde', 'product-0to1', 'sdet-quality'],
     labels: ['AI & FDE', 'Systems & Leadership', '0-to-1 Product'],
+    trust: { license: 'Apache-2.0', privacy: 'Zero-Egress / VPC', security: 'SECURITY.md + SBOM' },
   },
   promptforge: {
     tracks: ['ai-fde', 'product-0to1'],
     labels: ['AI / FDE', '0-to-1 Product'],
+    trust: { license: 'MIT', privacy: 'Local-First', security: 'SECURITY.md + SBOM' },
   },
   domheal: {
     tracks: ['sdet-quality', 'ai-fde'],
     labels: ['Quality & Evals', 'AI / FDE', 'Systems Architecture'],
+    trust: { license: 'Apache-2.0', privacy: 'Zero-Egress', security: 'SECURITY.md + SBOM' },
   },
   krunox: {
     tracks: ['ai-fde'],
     labels: ['AI / FDE', 'Systems Architecture'],
+    trust: { license: 'Apache-2.0 (Planned)', privacy: 'VPC-Ready', security: 'ADR Spec' },
   },
   'context-slim': {
     tracks: ['ai-fde', 'product-0to1'],
     labels: ['AI / FDE', 'Systems Architecture', '0-to-1 Product'],
+    trust: { license: 'Apache-2.0', privacy: 'Zero-Egress', security: 'SECURITY.md + SBOM' },
   },
   finedge: {
     tracks: ['product-0to1', 'ai-fde'],
     labels: ['0-to-1 Product', 'AI / FDE', 'Systems Architecture'],
+    trust: { license: 'Apache-2.0', privacy: 'Zero-Egress', security: 'SECURITY.md + SBOM' },
   },
   gitstory: {
     tracks: ['sdet-quality', 'product-0to1'],
     labels: ['Quality & Evals', '0-to-1 Product'],
+    trust: { license: 'MIT', privacy: 'Local-First', security: 'SECURITY.md + SBOM' },
   },
   promptspec: {
     tracks: ['sdet-quality', 'ai-fde'],
     labels: ['Quality & Evals', 'AI / FDE'],
+    trust: { license: 'MIT', privacy: 'Zero-Egress', security: 'SECURITY.md + SBOM' },
   },
   toolguard: {
     tracks: ['sdet-quality', 'ai-fde'],
     labels: ['Quality & Evals', 'AI / FDE'],
+    trust: { license: 'MIT', privacy: 'Zero-Egress', security: 'SECURITY.md + SBOM' },
   },
   'flake-gate': {
     tracks: ['sdet-quality', 'ai-fde'],
     labels: ['Quality & Evals', 'Systems Architecture'],
+    trust: { license: 'MIT', privacy: 'Zero-Egress', security: 'SECURITY.md + SBOM' },
   },
   tokenmeter: {
     tracks: ['ai-fde', 'product-0to1'],
     labels: ['AI / FDE', '0-to-1 Product'],
+    trust: { license: 'MIT', privacy: 'Local-First', security: 'SECURITY.md + SBOM' },
   },
 };
 
@@ -596,6 +608,12 @@ function renderCaseStudies(track = 'all') {
 
         <div class="track-tags">
           ${trackLabels.map((lbl) => `<span class="track-tag">${lbl}</span>`).join('')}
+        </div>
+
+        <div class="trust-pills">
+          <span class="trust-pill lic">${TRACK_META[c.id]?.trust?.license ?? 'MIT'}</span>
+          <span class="trust-pill">${TRACK_META[c.id]?.trust?.privacy ?? 'Local-First'}</span>
+          <span class="trust-pill">${TRACK_META[c.id]?.trust?.security ?? 'SECURITY.md'}</span>
         </div>
 
         <div class="case-block">
