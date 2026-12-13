@@ -571,6 +571,58 @@ const CASE_STUDIES = [
     tradeoffs:
       'Keeps usage logs on local disk so teams get FinOps visibility without routing prompts through a third-party proxy.',
   },
+  {
+    id: 'playwright-heal-fast',
+    pillar: 'evals',
+    featured: false,
+    icon: '🩹',
+    title: 'playwright-heal-fast',
+    badges: ['Playwright', 'System-1'],
+    constraint:
+      'Cloud self-healing Playwright tools ship full DOMs to LLMs on every selector timeout, adding 2-5s latency, token cost, and PII exposure.',
+    architecture:
+      'Drop-in Playwright test.extend fixture capturing PII-redacted interactive DOMs and healing TimeoutError deterministically in <15ms with optional local Ollama fallback.',
+    metrics: [
+      { label: '0.21-1.10ms p95 heal', kind: 'measured' },
+      { label: '0 network calls (System-1)', kind: 'measured' },
+    ],
+    quickstart: 'git clone https://github.com/yoursamitgupta/playwright-heal-fast && cd playwright-heal-fast && npm install && npm run demo',
+    repo: 'yoursamitgupta/playwright-heal-fast',
+    repoUrl: 'https://github.com/yoursamitgupta/playwright-heal-fast',
+    demoUrl: 'https://github.com/yoursamitgupta/playwright-heal-fast#60-second-demo--benchmarks',
+    adrDiagram: `TimeoutError ──▶ PII-Redacted Interactive DOM ──▶ System-1 (<15ms)
+                                                        │
+                     ┌──────────────────────────────────┴──────────────────────┐
+                     ▼ (>= 0.78)                                               ▼ (0.50-0.77)
+           Auto-Heal + Lockfile                                     Optional Local Ollama`,
+    tradeoffs:
+      'Prioritizes deterministic zero-egress matching before any generative fallback, writing .playwright-heal-lock.json diffs for permanent fixes.',
+  },
+  {
+    id: 'playwright-mcp-slim',
+    pillar: 'mcp',
+    featured: false,
+    icon: '🪶',
+    title: 'playwright-mcp-slim',
+    badges: ['Playwright MCP', 'SSRF Guard'],
+    constraint:
+      'Browser-use MCP agents burn massive context tokens on nested generic accessibility nodes and risk SSRF against localhost/RFC1918/metadata endpoints.',
+    architecture:
+      'Stdio MCP proxy & CLI wrapping @playwright/mcp to prune layout wrappers, enforce --max-depth/--root-selector, dedupe lists, and block private networks.',
+    metrics: [
+      { label: '66-96% tokens saved', kind: 'measured' },
+      { label: 'SSRF + metadata blocked', kind: 'measured' },
+    ],
+    quickstart: 'git clone https://github.com/yoursamitgupta/playwright-mcp-slim && cd playwright-mcp-slim && npm install && npm run demo',
+    repo: 'yoursamitgupta/playwright-mcp-slim',
+    repoUrl: 'https://github.com/yoursamitgupta/playwright-mcp-slim',
+    demoUrl: 'https://github.com/yoursamitgupta/playwright-mcp-slim#5-second-demo-tests--benchmarks',
+    adrDiagram: `AI Agent ──▶ playwright-mcp-slim (SSRF Guard) ──▶ @playwright/mcp
+    ▲                                                    │
+    └──── Pruned Snapshot (-66% to -96% tokens) ◀────────┘`,
+    tradeoffs:
+      'Runs as a drop-in stdio proxy preserving [ref=eN] handles without modifying upstream @playwright/mcp.',
+  },
 ];
 
 const TRACK_META = {
