@@ -213,7 +213,7 @@ const CASE_STUDIES = [
     pillar: 'guardrails',
     featured: true,
     icon: '🧭',
-    title: 'llm-smart-route',
+    title: 'LLMSmartRoute (llm-smart-route)',
     badges: ['Apache-2.0', 'OpenAI Proxy'],
     constraint:
       'Teams route trivial formatting and repetitive queries straight to expensive frontier APIs, burning token budget and suffering multi-second latency tails.',
@@ -301,7 +301,7 @@ const CASE_STUDIES = [
     pillar: 'mcp',
     featured: false,
     icon: '🔄',
-    title: 'infra-shift',
+    title: 'InfraShift (infra-shift)',
     badges: ['Apache-2.0', 'Zero-Egress CLI'],
     constraint:
       'Teams migrating off commercially restricted Docker, Terraform, or Redis licenses face manual config rewrites, rootless Podman port/socket breakages, and missing CI parity checks.',
@@ -411,7 +411,7 @@ const CASE_STUDIES = [
     pillar: 'evals',
     featured: true,
     icon: '🤖',
-    title: 'robotframework-aiguard',
+    title: 'RobotFramework AIGuard',
     badges: ['Apache-2.0', 'PyPI Library'],
     constraint:
       'Robot Framework enterprise QA suites lack deterministic AI guardrails, PII redaction, and schema assertions—forcing teams to choose between brittle string checks or slow cloud LLM judges.',
@@ -438,7 +438,7 @@ const CASE_STUDIES = [
     pillar: 'evals',
     featured: true,
     icon: '⚖️',
-    title: 'ai-eval-gate',
+    title: 'AIEvalGate (ai-eval-gate)',
     badges: ['MIT', 'GitHub Action + Python'],
     constraint:
       'Pull Requests modifying prompts or RAG pipelines ship silent JSON schema and latency regressions without automated PR comments.',
@@ -576,7 +576,7 @@ const CASE_STUDIES = [
     pillar: 'evals',
     featured: false,
     icon: '🩹',
-    title: 'playwright-heal-fast',
+    title: 'PlaywrightHealFast',
     badges: ['Playwright', 'System-1'],
     constraint:
       'Cloud self-healing Playwright tools ship full DOMs to LLMs on every selector timeout, adding 2-5s latency, token cost, and PII exposure.',
@@ -603,7 +603,7 @@ const CASE_STUDIES = [
     pillar: 'mcp',
     featured: false,
     icon: '🪶',
-    title: 'playwright-mcp-slim',
+    title: 'PlaywrightMCPSlim',
     badges: ['Playwright MCP', 'SSRF Guard'],
     constraint:
       'Browser-use MCP agents burn massive context tokens on nested generic accessibility nodes and risk SSRF against localhost/RFC1918/metadata endpoints.',
