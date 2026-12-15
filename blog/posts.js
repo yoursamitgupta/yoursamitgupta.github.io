@@ -26,13 +26,13 @@ window.BLOG_POSTS = [
     takeaway: "You don't need a $4,000 GPU rig to run a useful private AI cloud. Half the latency pain in local LLMs comes from untuned defaults and bloated 30K-token IDE context—not the silicon.",
     terminal: `=== LocalFoundry Real Measured Benchmarks (Identical Intel i5-7260U NUCs) ===
 Untuned Ollama Defaults (PARALLEL=2, FP16 KV)  : 14.04 tok/s eval | 6.06 tok/s gen | Thrashing
-Intel Kaby Lake Vulkan iGPU (tested & disabled): 14.29 tok/s eval | 6.14 tok/s gen | -44% prefill
+Intel Kaby Lake Vulkan iGPU                    : 14.29 tok/s eval | 6.14 tok/s gen | -44% prefill
 LocalFoundry Tuned AVX2 CPU (FlashAttn + q8_0) : 25.62 tok/s eval (+82%) | 7.18 tok/s gen
 Virtual Context Engine (vce.py)                : <= 6,144 input tokens + async 1.5B shadow memory
 Smart Intent Router (<0.1ms)                   : auto-routes code / reasoning / fast across nodes`,
     metrics: [
       ["Untuned Ollama Defaults", "14.04 tok/s", "6.06 tok/s", "Slow & thrashing"],
-      ["Intel Vulkan iGPU (tested & disabled)", "14.29 tok/s", "6.14 tok/s", "Slower prefill & driver resets"],
+      ["Intel Vulkan iGPU", "14.29 tok/s", "6.14 tok/s", "Slower prefill & driver resets"],
       ["LocalFoundry Tuned AVX2 CPU", "25.62 tok/s (+82%)", "7.18 tok/s", "Production $0/mo cloud"]
     ],
     metricHeaders: ["Setup (Intel i5-7260U)", "Prompt Eval", "Generation", "Verdict"],
