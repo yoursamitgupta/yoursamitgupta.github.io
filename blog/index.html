@@ -240,7 +240,7 @@
           <h2>${esc(p.title)}</h2>
           <p>${esc(p.subtitle)}</p>
           <div class="post-meta">
-            <span>${esc(p.date)}</span>
+            <span>${esc(p.tags.slice(0, 2).join(' · '))}</span>
             <span>${esc(p.readTime)} →</span>
           </div>
         </article>
@@ -265,7 +265,7 @@
 
       readerView.innerHTML = `
         <button class="back-btn" id="backBtn">← Back to All Stories</button>
-        <div><span class="post-badge">${esc(p.badge)} · ${esc(p.date)} · ${esc(p.readTime)}</span></div>
+        <div><span class="post-badge">${esc(p.badge)} · ${esc(p.readTime)}</span></div>
         <h1>${esc(p.title)}</h1>
         <p class="reader-subtitle">${esc(p.subtitle)}</p>
 
