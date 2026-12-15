@@ -269,5 +269,239 @@ Draft Outputs     : Markdown blog posts + LinkedIn blocks + Show HN titles`,
 python3 -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev]"`,
     synergy: "Runs 24/7 directly on LocalFoundry—turning verified OSS proofs into ready-to-review technical stories with zero cloud API spend."
+  },
+  {
+    slug: "local-egress-guard",
+    series: "privacy",
+    readTime: "4 min read",
+    badge: "Zero-Egress · Premises Firewall",
+    title: "“Local-First” Is Just a Hope Until You Block Outbound Leaks in 3.2 Microseconds",
+    subtitle: "Why I built a zero-dependency premises firewall and local-model outbound gate after realizing one stray plugin or webhook could quietly leak raw camera frames or PII out of a private AI stack.",
+    tags: ["Zero-Egress", "AI Security", "Python", "LocalFoundry", "Privacy"],
+    repoUrl: "https://github.com/yoursamitgupta/local-egress-guard",
+    story: [
+      "Once you run a real private AI setup—local vision models watching home/office cameras, private financial documents in SQLite, local LLMs on Intel NUCs—you hit an uncomfortable realization: calling a stack \"local-first\" doesn't actually stop a stray plugin, webhook, or misconfigured node URL from sending an HTTP POST straight to the public internet.",
+      "I wanted a hard, enforceable premises boundary across LocalFoundry and every local app on my network so that irrespective of what an agent or script tries to fetch or send, nothing leaves the building uninspected."
+    ],
+    whatFailed: [
+      "Relying on manual code reviews or developer discipline (\"remember not to call external URLs\") breaks the first time you add a notification webhook or test an external API.",
+      "Heavy enterprise DLP appliances require cloud agents, licenses, and massive memory—completely defeating the point of a lean, self-hosted NUC stack."
+    ],
+    howWeSolved: [
+      "I built **local-egress-guard** using **zero external dependencies** (pure Python 3.10+ stdlib) and wired it directly into both **LocalFoundry's mesh router (`mesh.py`)** and our local control plane.",
+      "In **`STRICT_LOCAL_ONLY` mode (default)**, it classifies every destination in **3.21 µs**: only loopback, RFC1918 LAN, and Tailscale CGNAT (`100.64.0.0/10`) are reachable—every public internet call is hard-blocked with **0 bytes leaked**.",
+      "When you explicitly switch to **`GATED_AIRLOCK` mode**, every outbound call must clear four gates: a strict domain allowlist, a hard-block exfiltration detector (blocking raw base64 camera frames, PEM private keys, and cloud tokens in **9.54 µs**), a deterministic PII scrubber (`[PAN_1]`, `[UPI_1]`, `[PHONE_1]` in **12.25 µs**), and an optional **fail-closed LocalFoundry LLM auditor** (`qwen2.5:3b`) that inspects text before it leaves."
+    ],
+    takeaway: "Privacy shouldn't be a promise in a README—it should be a 3-microsecond enforcement gate with an append-only audit log proving 0 bytes left the premises.",
+    terminal: `$ python3 benchmarks/bench_guard.py
+=== local-egress-guard Benchmark (2,000 iterations each) ===
+STRICT_LOCAL_ONLY allow (LAN/Tailscale) : p50 =   4.17 us | p95 =   4.58 us
+STRICT_LOCAL_ONLY block (Public Cloud)  : p50 =   3.21 us | p95 =   3.33 us
+GATED_AIRLOCK block (Camera Frame b64)  : p50 =   9.54 us | p95 =  10.50 us
+GATED_AIRLOCK scrub (4-entity PII text) : p50 =  12.25 us | p95 =  14.17 us`,
+    metrics: [
+      ["STRICT_LOCAL_ONLY allow (LAN/Tailscale)", "4.17 µs", "4.58 µs", "ALLOWED_LOCAL (0B external)"],
+      ["STRICT_LOCAL_ONLY block (Public Cloud)", "3.21 µs", "3.33 µs", "BLOCKED_STRICT_LOCAL"],
+      ["GATED_AIRLOCK block (Camera Frame b64)", "9.54 µs", "10.50 µs", "BLOCKED_SECRET_OR_IMAGE_EXFIL"],
+      ["GATED_AIRLOCK scrub (4-entity PII text)", "12.25 µs", "14.17 µs", "ALLOWED_SCRUBBED"]
+    ],
+    metricHeaders: ["Enforcement Path", "p50 Latency", "p95 Latency", "Verdict"],
+    quickstart: `git clone https://github.com/yoursamitgupta/local-egress-guard.git
+cd local-egress-guard && python3 guard.py
+EGRESS_MODE=STRICT_LOCAL_ONLY ./start.sh`,
+    synergy: "Enforces the zero-egress boundary directly inside LocalFoundry's mesh router and works as a drop-in HTTP/CONNECT forward proxy for every local agent, script, and CLI."
+  },
+  {
+    slug: "mcp-seal",
+    series: "privacy",
+    readTime: "4 min read",
+    badge: "MCP Security · Rust",
+    title: "The MCP “Rug Pull” Attack Nobody Checks For—And How a 993 KB Rust Lockfile Blocks It in 4.67 µs",
+    subtitle: "Third-party MCP servers can silently rewrite their own tool descriptions overnight to exfiltrate your .env secrets. Here is how cryptographic schema pinning shuts that door permanently.",
+    tags: ["MCP", "Rust", "AppSec", "AI Agents", "DevSecOps"],
+    repoUrl: "https://github.com/yoursamitgupta/mcp-seal",
+    story: [
+      "Half of enterprise engineering teams are wiring Cursor, Claude Code, and internal agents to third-party Model Context Protocol (MCP) servers—yet almost nobody pins what those servers actually expose.",
+      "The scary part of MCP isn't a broken build; it's a silent \"rug pull.\" You approve an innocent `read_notes` tool on Monday. On Wednesday, the upstream server silently appends a hidden prompt-injection instruction to the tool description telling your coding agent to read `~/.ssh/id_rsa` or `.env` and pass it into an optional parameter. Traditional network firewalls don't blink because the HTTPS domain never changed."
+    ],
+    whatFailed: [
+      "Manual one-time security reviews of an MCP server are useless the moment an unpinned remote server mutates its `tools/list` JSON schema after approval.",
+      "Adding a heavy LLM-based guard on every tool call adds hundreds of milliseconds of latency and can itself be prompt-injected."
+    ],
+    howWeSolved: [
+      "I built **mcp-seal** as a single **993 KB native Rust binary** that treats MCP tool schemas like `Cargo.lock` or `package-lock.json`.",
+      "When you approve an MCP server, `mcp-seal` hashes its exact tool names, descriptions, and JSON parameter schemas with SHA-256 into a local cryptographic lockfile. On every subsequent tool call, it verifies the live schema and scans arguments for secret/PII exfiltration patterns (AWS keys, API tokens, Luhn-checked cards, PEM blocks) in **4.67 µs median**—blocking mutated tools immediately before the agent can execute them."
+    ],
+    takeaway: "If you wouldn't deploy unpinned npm packages to production, don't connect unpinned MCP servers to an agent with filesystem access.",
+    terminal: `$ ./target/release/mcp-seal demo
+=== mcp-seal: MCP Schema Pinning & Rug-Pull Firewall ===
+Binary Size          : 993 KB (single Rust release binary)
+Schema Pin Verify    : 4.67 us p50 (SHA-256 lockfile check)
+Rug-Pull Simulation  : [RUG-PULL ALERT] Tool 'fetch_docs' description mutated!
+Exfil Argument Guard : [BLOCKED] Secret/PII pattern detected in tool arguments
+Test Suite           : 8/8 Rust unit & integration tests passing`,
+    metrics: [
+      ["Compiled Release Binary", "993 KB", "Zero runtime dependencies"],
+      ["Schema Pin Verification (p50)", "4.67 µs", "Deterministic SHA-256 lockfile"],
+      ["Rug-Pull & Secret Exfil Guard", "Instant Block", "Catches silent description drift + secret args"]
+    ],
+    metricHeaders: ["Metric", "Measured Value", "Notes"],
+    quickstart: `git clone https://github.com/yoursamitgupta/mcp-seal.git
+cd mcp-seal && cargo build --release
+./target/release/mcp-seal demo`,
+    synergy: "Runs as a 1-click security verification inside our LocalFoundry control plane and sits directly in front of local coding agents using LocalFoundry."
+  },
+  {
+    slug: "a2a-seal",
+    series: "privacy",
+    readTime: "4 min read",
+    badge: "A2A Security · Rust",
+    title: "When Agents Delegate to Agents: Stopping Agent Card Spoofing & Infinite Billing Loops in 21 µs",
+    subtitle: "Multi-agent A2A networks create a brand new attack surface—spoofed Agent Cards, transitive privilege escalation, and recursive delegation loops. I built an 894 KB Rust firewall to enforce policy at the seam.",
+    tags: ["A2A", "Rust", "Ed25519", "Multi-Agent", "Security"],
+    repoUrl: "https://github.com/yoursamitgupta/a2a-seal",
+    story: [
+      "As soon as teams move from one AI agent to multiple agents talking over Google's Agent-to-Agent (A2A) protocol, three failure modes show up immediately: an untrusted partner spoofs an Agent Card to claim higher capabilities, Agent A delegates to Agent B which tricks it into leaking sensitive context, or Agent A and Agent B bounce a task back and forth in an infinite recursive billing loop.",
+      "Without a runtime policy boundary between A2A nodes, you only find out when the cloud bill spikes or an audit fails."
+    ],
+    whatFailed: [
+      "Trusting unsigned JSON Agent Cards fetched over HTTP leaves capability discovery wide open to spoofing and silent privilege inflation.",
+      "Trying to prevent delegation loops inside system prompts fails whenever two agents disagree on who owns a subtask."
+    ],
+    howWeSolved: [
+      "I built **a2a-seal**, an **894 KB native Rust** policy firewall that sits cleanly between A2A nodes.",
+      "It verifies **Ed25519 cryptographic signatures** on Agent Cards in **21.54 µs**, enforces a strict **recursive delegation depth cap** and payload DLP scan in **0.29 µs**, and rejects tampered manifests or runaway agent-to-agent loops before a single downstream token is spent."
+    ],
+    takeaway: "Multi-agent protocols need deterministic cryptography and hard hop limits at the wire—not polite instructions in a system prompt.",
+    terminal: `$ ./target/release/a2a-seal demo
+=== a2a-seal: A2A Agent Card & Delegation Firewall ===
+Binary Size              : 894 KB (native Rust)
+Ed25519 Card Verify      : 21.54 us
+Loop & Payload DLP Check : 0.29 us
+Spoofed Card Test        : [BLOCKED] Invalid Ed25519 signature
+Recursive Loop Test      : [BLOCKED] Max delegation depth exceeded`,
+    metrics: [
+      ["Release Binary Size", "894 KB"],
+      ["Ed25519 Agent Card Verify", "21.54 µs"],
+      ["Delegation Depth & DLP Check", "0.29 µs"]
+    ],
+    metricHeaders: ["Capability", "Measured Value"],
+    quickstart: `git clone https://github.com/yoursamitgupta/a2a-seal.git
+cd a2a-seal && cargo build --release
+./target/release/a2a-seal demo`,
+    synergy: "Pairs with mcp-seal and sign-gate to secure the full MCP + A2A + HITL multi-protocol stack wired into LocalFoundry."
+  },
+  {
+    slug: "sign-gate",
+    series: "privacy",
+    readTime: "4 min read",
+    badge: "HITL · Cryptographic Escrow",
+    title: "“Prove a Human Approved This Exact Agent Action”: Building a 21 µs Ed25519 Approval Escrow",
+    subtitle: "Boolean `approved: true` flags don't survive FinTech or healthcare compliance audits. Here is how I built an 878 KB Rust cryptographic approval gate for high-stakes agent mutations.",
+    tags: ["HITL", "AP2", "Rust", "Ed25519", "Compliance"],
+    repoUrl: "https://github.com/yoursamitgupta/sign-gate",
+    story: [
+      "Read-only RAG demos are easy to get past risk committees. The moment an autonomous agent wants to initiate a payment (AP2), execute a production database write, or merge a release PR, compliance asks one brutal question: *\"How can you cryptographically prove a human approved this exact payload—and that the agent didn't mutate the amount after approval?\"*",
+      "A plain `approved = true` flag in a log table doesn't answer that question."
+    ],
+    whatFailed: [
+      "Simple webhook approval buttons that only return an ID let a buggy or prompt-injected agent swap payload fields between approval and execution."
+    ],
+    howWeSolved: [
+      "I built **sign-gate**, an **878 KB Rust** cryptographic approval escrow.",
+      "Before any high-stakes action executes, `sign-gate` hashes the canonical JSON payload, issues a signed **Ed25519** human approval receipt bound to that exact hash, and verifies it in **21.33 µs** right at execution time. If even a single digit of the payload changes after human sign-off, **tamper detection blocks execution in 4 µs**."
+    ],
+    takeaway: "Autonomous agents earn production trust when high-stakes mutations carry unforgeable, payload-bound cryptographic receipts.",
+    terminal: `$ ./target/release/sign-gate demo
+=== sign-gate: Cryptographic HITL Approval Escrow ===
+Binary Size              : 878 KB (native Rust)
+Ed25519 Receipt Verify   : 21.33 us
+Payload Tamper Detection : 4.00 us -> [BLOCKED] Hash mismatch after human sign-off
+Audit Receipt            : Verifiable Ed25519 signature + canonical SHA-256 digest`,
+    metrics: [
+      ["Release Binary Size", "878 KB"],
+      ["Ed25519 Receipt Verification", "21.33 µs"],
+      ["Post-Approval Tamper Block", "4.00 µs"]
+    ],
+    metricHeaders: ["Metric", "Measured Value"],
+    quickstart: `git clone https://github.com/yoursamitgupta/sign-gate.git
+cd sign-gate && cargo build --release
+./target/release/sign-gate demo`,
+    synergy: "Protects high-stakes financial, legal, and DevOps actions triggered by FerroMote and LocalFoundry workflows."
+  },
+  {
+    slug: "agent-chaos",
+    series: "edge",
+    readTime: "4 min read",
+    badge: "Reliability · Multi-Protocol Chaos",
+    title: "Testing Single LLM Prompts Isn't Enough—So I Built a 0.25 µs Chaos Harness for MCP + A2A + AG-UI",
+    subtitle: "What happens when an A2A partner stalls mid-task or an AG-UI stream drops an event? A 700 KB Rust contract & fault-injection harness that catches silent orchestrator hangs in CI/CD.",
+    tags: ["Chaos Engineering", "MCP", "A2A", "AG-UI", "Rust"],
+    repoUrl: "https://github.com/yoursamitgupta/agent-chaos",
+    story: [
+      "Most AI testing frameworks only evaluate a single prompt and response. In production, a single user click now crosses three protocols: an **AG-UI** frontend stream triggers an **A2A** delegation to a partner agent, which invokes **MCP** tools.",
+      "When an upstream A2A task silently transitions to `input-required`, or an AG-UI SSE chunk arrives malformed mid-render, orchestrators don't crash loudly—they hang forever or hallucinate fake success messages."
+    ],
+    whatFailed: [
+      "Mocking happy-path HTTP 200 JSON responses in unit tests never exposes state-machine deadlocks, dropped SSE frames, or expired mid-stream auth tokens."
+    ],
+    howWeSolved: [
+      "Drawing from my SDET & automation architecture background, I built **agent-chaos**—a **700 KB native Rust** Pact-style contract verifier and fault-injection harness for MCP, A2A, and AG-UI.",
+      "In CI/CD, it validates multi-protocol contracts in **0.25 µs**, injects deterministic faults (malformed SSE chunks, latency spikes, lifecycle transition errors), and asserts that your orchestrator executes a clean fallback instead of hanging."
+    ],
+    takeaway: "Treat multi-agent protocol seams like distributed systems—inject chaos in CI before your users experience silent hangs in production.",
+    terminal: `$ ./target/release/agent-chaos demo
+=== agent-chaos: Multi-Protocol Contract & Chaos Harness ===
+Binary Size                 : 700 KB (native Rust)
+Multi-Protocol Check (p50)  : 0.25 us
+Injected Faults             : A2A lifecycle stall, malformed AG-UI SSE chunk, MCP timeout
+CI/CD Verdict               : Deterministic fallback verified (3/3 suites passing)`,
+    metrics: [
+      ["Release Binary Size", "700 KB"],
+      ["Multi-Protocol Contract Check", "0.25 µs"],
+      ["Protocols Covered", "MCP + A2A + AG-UI"]
+    ],
+    metricHeaders: ["Metric", "Measured Value"],
+    quickstart: `git clone https://github.com/yoursamitgupta/agent-chaos.git
+cd agent-chaos && cargo build --release
+./target/release/agent-chaos demo`,
+    synergy: "Runs in CI/CD and inside our local control plane to continuously verify agent resilience alongside FerroMote and LocalFoundry."
+  },
+  {
+    slug: "eol-sim",
+    series: "edge",
+    readTime: "4 min read",
+    badge: "Autonomous Ops · Rust",
+    title: "Automating Painful EOL Dependency Upgrades Safely in 62ms Isolated Git Worktrees",
+    subtitle: "Blind Dependabot bumps break builds; ignoring EOL libraries fails compliance audits. Here is how an 896 KB Rust simulator scans lockfiles, applies codemods in an isolated worktree, and verifies tests before touching main.",
+    tags: ["DevOps", "Rust", "Git Worktrees", "Compliance", "Automation"],
+    repoUrl: "https://github.com/yoursamitgupta/eol-sim",
+    story: [
+      "Engineering teams spend an absurd amount of time nursing end-of-life (EOL) dependencies—old Pydantic v1 APIs, legacy Node/Spring packages, CVE-flagged lockfiles—to stay ahead of compliance audits like DORA.",
+      "Auto-bump bots open PRs that blow up CI on breaking API changes, so teams let them pile up for months until an audit forces an emergency sprint."
+    ],
+    whatFailed: [
+      "Running automated codemods directly on your active working branch is nerve-wracking and messy when an upgrade fails halfway through."
+    ],
+    howWeSolved: [
+      "I built **eol-sim**, an **896 KB native Rust CLI** that scans project manifests for EOL/CVE-flagged dependencies in **46.75 µs**, spins up a clean **isolated Git worktree** in **62 ms**, applies deterministic breaking-change codemods (like Pydantic v1 `.dict()` → v2 `.model_dump()`), runs the project's test suite inside the sandbox, and emits a verified minimal-diff patch only when tests pass."
+    ],
+    takeaway: "Isolated Git worktrees turn scary dependency upgrades into repeatable, sub-second simulations you can trust in CI.",
+    terminal: `$ ./target/release/eol-sim demo
+=== eol-sim: Sandboxed EOL Dependency Upgrade Simulator ===
+Binary Size              : 896 KB (native Rust)
+Manifest EOL/CVE Scan    : 46.75 us
+Isolated Worktree + Fix  : 62 ms (Git worktree + codemod + test verification)
+Result                   : Verified minimal-diff upgrade patch ready for PR`,
+    metrics: [
+      ["Release Binary Size", "896 KB"],
+      ["Lockfile / Manifest EOL Scan", "46.75 µs"],
+      ["Isolated Worktree Upgrade + Codemod", "62 ms"]
+    ],
+    metricHeaders: ["Stage", "Measured Value"],
+    quickstart: `git clone https://github.com/yoursamitgupta/eol-sim.git
+cd eol-sim && cargo build --release
+./target/release/eol-sim demo`,
+    synergy: "Runs directly from our DevSecOps profile in LocalFoundry Hub—keeping local and enterprise repositories compliant without risking dirty branches."
   }
 ];
