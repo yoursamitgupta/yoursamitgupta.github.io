@@ -197,11 +197,11 @@
     }
 
     const SERIES = [
-      { id: 'all', label: 'All Stories (7)' },
-      { id: 'local-cloud', label: 'Local AI Cloud' },
-      { id: 'finops', label: 'FinOps & Routing' },
-      { id: 'privacy', label: 'Privacy & Compliance' },
-      { id: 'edge', label: 'Context & Rust Edge' }
+      { id: 'all', label: `All Stories (${posts.length})` },
+      { id: 'local-cloud', label: `Local AI Cloud (${posts.filter(p => p.series === 'local-cloud').length})` },
+      { id: 'finops', label: `FinOps & Routing (${posts.filter(p => p.series === 'finops').length})` },
+      { id: 'privacy', label: `Privacy & Security (${posts.filter(p => p.series === 'privacy').length})` },
+      { id: 'edge', label: `Rust Edge & Evals (${posts.filter(p => p.series === 'edge').length})` }
     ];
 
     const params = new URLSearchParams(location.search);
