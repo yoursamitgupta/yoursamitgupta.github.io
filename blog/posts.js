@@ -503,5 +503,90 @@ Result                   : Verified minimal-diff upgrade patch ready for PR`,
 cd eol-sim && cargo build --release
 ./target/release/eol-sim demo`,
     synergy: "Runs directly from our DevSecOps profile in LocalFoundry Hub—keeping local and enterprise repositories compliant without risking dirty branches."
+  },
+  {
+    slug: "promptspec",
+    series: "edge",
+    readTime: "4 min read",
+    badge: "Eval Gate · Prompt Contracts",
+    title: "Prompts Break Quietly After Model Swaps—So I Wired a <1ms PromptSpec Contract Gate Against My Local NUC",
+    subtitle: "Why testing prompts twice in a playground fails in production, the real provider gap we caught when dogfooding PromptSpec on LocalFoundry, and our live 10/10 contract run on qwen2.5:3b.",
+    tags: ["Prompt Engineering", "Evals", "CI/CD", "Node.js", "LocalFoundry"],
+    repoUrl: "https://github.com/yoursamitgupta/promptspec",
+    story: [
+      "Code gets unit tests, type checks, and CI gates. System prompts usually get \"I ran it twice and the JSON looked fine.\" Then someone swaps a local model (`qwen2.5:3b` → `qwen3:4b`) or tweaks two words in a system prompt, and suddenly your downstream JSON parser breaks on markdown fences or empty `content` fields.",
+      "I built **PromptSpec (`ai-eval-gate`)** with zero runtime dependencies to treat prompts like versioned contracts—enforcing `json_valid`, `has_keys`, `contains`, `not_contains`, regex, and `max_tokens` in under 1 ms."
+    ],
+    whatFailed: [
+      "When I first wired PromptSpec directly into my **LocalFoundry** NUC cluster to test our real Vision Guard and FerroMote prompts, I immediately caught a real gap: the original runner hardcoded `api.openai.com` and required `OPENAI_API_KEY`, with no `localfoundry` provider, no `systemPrompt` support, and no `reasoning` fallback for thinking models."
+    ],
+    howWeSolved: [
+      "I added native `localfoundry` / `ollama` provider support, `LOCALFOUNDRY_URL` / `OPENAI_BASE_URL` overrides, `systemPrompt` support, and `content || reasoning` handling directly into `src/runner.js`—then wrote a real `examples/localfoundry.spec.json` contract suite testing our actual **Vision Guard Known-Person JSON** and **FerroMote Security Triage JSON** prompts.",
+      "Running it live against `qwen2.5:3b` on our Intel NUC passed **10/10 assertions** (`json_valid`, `has_keys`, `contains`, `not_contains`, `max_tokens`) and now runs as a 1-click regression gate inside our local control plane."
+    ],
+    takeaway: "Dogfooding your own eval tool against your actual local models immediately exposes real integration gaps—and turns silent prompt regressions into a 1-click CI pass/fail gate.",
+    terminal: `$ LOCALFOUNDRY_URL="http://100.64.0.10:8090/v1/chat/completions" \\
+  node bin/promptspec.js examples/localfoundry.spec.json --provider localfoundry
+
+PromptSpec Test Execution Report
+  PASS  Vision Guard Known-Person JSON Contract (9345ms, ~104 tokens)
+    ✔ json_valid  ✔ has_keys  ✔ contains  ✔ not_contains  ✔ max_tokens
+  PASS  FerroMote Security Triage JSON Contract (4985ms, ~91 tokens)
+    ✔ json_valid  ✔ has_keys  ✔ contains  ✔ not_contains  ✔ max_tokens
+
+Test Suites: 2 passed, 0 failed, 2 total | Assertions: 10 passed, 0 failed`,
+    metrics: [
+      ["Runtime Dependencies", "0 (Node.js >= 18)"],
+      ["Golden Benchmark Gate Overhead (p95)", "< 1 ms (500 cases)"],
+      ["Live LocalFoundry NUC Contract Run", "10 / 10 assertions passed (qwen2.5:3b)"]
+    ],
+    metricHeaders: ["Metric", "Measured Value"],
+    quickstart: `git clone https://github.com/yoursamitgupta/promptspec.git
+cd promptspec && npm test
+LOCALFOUNDRY_URL="http://127.0.0.1:8090/v1/chat/completions" \\
+  node bin/promptspec.js examples/localfoundry.spec.json --provider localfoundry`,
+    synergy: "Runs as a 1-click live regression gate against your LocalFoundry NUC whenever you edit Vision Guard, Clinic SOAP, or FerroMote prompts—or pull a new open-source model."
+  },
+  {
+    slug: "promptforge",
+    series: "finops",
+    readTime: "4 min read",
+    badge: "Prompt Optimizer · Offline-First",
+    title: "Why Small Local Models Hate Casual 1-Line Prompts—And What Dogfooding PromptForge Taught Me",
+    subtitle: "How turning rough thoughts into structured prompts offline in <1ms beats wasting 4 correction turns—and why deterministic heuristics beat asking a 3B CPU model to rewrite prompts.",
+    tags: ["Prompt Engineering", "Chrome Extension", "Local AI", "FinOps", "JavaScript"],
+    repoUrl: "https://github.com/yoursamitgupta/promptforge",
+    story: [
+      "Everyone types lazy 1-liners into chat boxes: *\"write a python parser for nse stocks\"*. On frontier cloud models that burns 3–4 corrective turns (~6,200 tokens). On small local models (`qwen2.5:3b` or `qwen2.5-coder:7b`), a vague prompt is even worse—the model guesses the wrong library, omits error handling, and forces slow multi-turn retries.",
+      "I built **PromptForge** as a zero-build, offline-first Manifest V3 extension + CLI that turns rough thoughts into crisp, constraint-complete prompts (`CREATE`, `Staff Engineer`, `Token Conserver`, `Deep Reasoning`) before they ever hit the model."
+    ],
+    whatFailed: [
+      "When I wired PromptForge into our **LocalFoundry** NUC cluster, two real lessons jumped out immediately. First, our original `validateLocalOllamaEndpoint()` only allowed `localhost`/`127.0.0.1`, blocking our own Tailscale NUC (`100.64.0.0/10`).",
+      "Second, when I benchmarked rewriting a prompt using `qwen2.5:3b` on an Intel CPU NUC, it took **84 seconds** and over-padded the output—whereas PromptForge's deterministic **offline heuristic engine** produced a cleaner, typo-free structured prompt in **< 1 ms**."
+    ],
+    howWeSolved: [
+      "I upgraded PromptForge with a native `localfoundry` provider, RFC1918 LAN + Tailscale CGNAT (`100.64.0.0/10`) origin validation (still hard-blocking all public internet hosts), and a standalone `bin/forge.js` CLI.",
+      "Then I wired its **<1ms offline optimizer** directly into our local Hub UI (`✨ Forge Prompt`)—giving small local models crisp first-turn structure at zero latency and zero token overhead."
+    ],
+    takeaway: "Use deterministic offline heuristics (<1ms) to structure prompts for small local models, and save your NUC's compute budget for the actual answer.",
+    terminal: `$ node --test && node bin/forge.js --framework code --provider offline "write a python parser for nse stocks"
+✔ rejects non-local Ollama endpoints before calling fetch (0.67ms)
+✔ allows localhost and 127.0.0.1 Ollama endpoints (8.81ms)
+✔ supports LocalFoundry provider on Tailscale CGNAT (100.64.0.10) (0.19ms)
+ℹ tests 3 | pass 3 | fail 0
+
+### Role & Objective
+Act as a Principal Software Engineer specializing in modern production architecture.
+Your objective is to implement: "Write a python parser for nse stocks" ...`,
+    metrics: [
+      ["Offline Heuristic Rewrite Latency", "< 1 ms (0 tokens, 100% local)"],
+      ["3B CPU LLM Rewrite (Measured)", "84 s (overkill for simple structuring)"],
+      ["Origin Safety Guard", "Blocks public hosts; allows localhost / LAN / Tailscale"]
+    ],
+    metricHeaders: ["Mode / Check", "Measured Result"],
+    quickstart: `git clone https://github.com/yoursamitgupta/promptforge.git
+cd promptforge && node --test
+node bin/forge.js --framework code --provider offline "write a python parser"`,
+    synergy: "Structures rough prompts in <1ms before they hit LocalFoundry's NUC models or cloud chats—cutting multi-turn retries and token waste immediately."
   }
 ];
