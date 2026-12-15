@@ -26,13 +26,13 @@ window.BLOG_POSTS = [
     takeaway: "You don't need a $4,000 GPU rig to run a useful private AI cloud. Half the latency pain in local LLMs comes from untuned defaults and bloated 30K-token IDE context—not the silicon.",
     terminal: `=== LocalFoundry Real Measured Benchmarks (Identical Intel i5-7260U NUCs) ===
 Untuned Ollama Defaults (PARALLEL=2, FP16 KV)  : 14.04 tok/s eval | 6.06 tok/s gen | Thrashing
-Intel Kaby Lake Vulkan iGPU (tested & reverted): 14.29 tok/s eval | 6.14 tok/s gen | -44% prefill
+Intel Kaby Lake Vulkan iGPU (tested & disabled): 14.29 tok/s eval | 6.14 tok/s gen | -44% prefill
 LocalFoundry Tuned AVX2 CPU (FlashAttn + q8_0) : 25.62 tok/s eval (+82%) | 7.18 tok/s gen
 Virtual Context Engine (vce.py)                : <= 6,144 input tokens + async 1.5B shadow memory
 Smart Intent Router (<0.1ms)                   : auto-routes code / reasoning / fast across nodes`,
     metrics: [
       ["Untuned Ollama Defaults", "14.04 tok/s", "6.06 tok/s", "Slow & thrashing"],
-      ["Intel Vulkan iGPU (tested & reverted)", "14.29 tok/s", "6.14 tok/s", "Slower prefill & resets"],
+      ["Intel Vulkan iGPU (tested & disabled)", "14.29 tok/s", "6.14 tok/s", "Slower prefill & driver resets"],
       ["LocalFoundry Tuned AVX2 CPU", "25.62 tok/s (+82%)", "7.18 tok/s", "Production $0/mo cloud"]
     ],
     metricHeaders: ["Setup (Intel i5-7260U)", "Prompt Eval", "Generation", "Verdict"],
@@ -59,7 +59,7 @@ cd localfoundry && pip install -e .`,
     ],
     howWeSolved: [
       "I built **llm-smart-route** as a drop-in OpenAI-compatible local proxy so app code doesn't have to change a single line—just point `baseURL` at localhost.",
-      "Every incoming prompt first hits an in-memory **trigram cosine semantic cache** (`<2ms`, `$0.00`). On repetitive workloads, that alone catches ~75% of requests before a single token is billed. Cache misses are scored in `<0.2ms` and routed automatically: simple formatting and classification go straight to our **$0/month LocalFoundry NUC cloud**, while genuinely complex reasoning escalates to cloud frontier APIs."
+      "Every incoming prompt first hits an in-memory **local similarity cache** (`<2ms`, `$0.00`). On repetitive workloads, that alone catches ~75% of requests before a single token is billed. Cache misses are scored in `<0.2ms` and routed automatically: simple formatting and classification go straight to our **$0/month LocalFoundry NUC cloud**, while genuinely complex reasoning escalates to cloud frontier APIs."
     ],
     takeaway: "FinOps for AI isn't about begging engineers to use worse models—it's about putting a sub-millisecond router in front of the SDK so easy prompts never leave your local network.",
     terminal: `$ npm run benchmark
@@ -69,9 +69,9 @@ p50 Routing + Cache Overhead  : < 0.2 ms
 Cache Hit Latency             : < 2 ms ($0.00 API cost)
 Repetitive Workload Hit Rate  : ~75%`,
     metrics: [
-      ["Total Routed Queries", "2,000"],
-      ["p50 Routing + Cache Overhead", "< 0.2 ms"],
-      ["Cache Hit Rate (Repetitive Workloads)", "~75% ($0.00)"]
+      ["Total Routed Queries Tested", "2,000"],
+      ["Median Routing + Cache Overhead", "< 0.2 ms"],
+      ["Cache Hit Rate (Repetitive Workloads)", "~75% ($0.00 cost)"]
     ],
     metricHeaders: ["Metric", "Measured Value"],
     quickstart: `git clone https://github.com/yoursamitgupta/llm-smart-route.git
@@ -110,7 +110,7 @@ Large  (~8.0 KB,250 entities) | Sanitize: 0.790 ms | Re-hydrate: 0.044 ms | P95:
       ["Medium (~1.6 KB, 50 entities)", "0.163 ms", "0.010 ms", "0.179 ms"],
       ["Large (~8.0 KB, 250 entities)", "0.790 ms", "0.044 ms", "0.875 ms"]
     ],
-    metricHeaders: ["Payload Profile", "Sanitize Median", "Re-hydrate Median", "Total P95"],
+    metricHeaders: ["Payload Size", "Scrub Time (Median)", "Restore Time (Median)", "95th Percentile Total"],
     quickstart: `pip install pii-airlock
 # Point any OpenAI SDK client at http://127.0.0.1:8080/v1`,
     synergy: "Works hand-in-hand with LocalFoundry: sensitive internal workflows run locally on your NUC cloud, and any escalation to cloud frontier models passes through pii-airlock with zero raw PII egress."
@@ -173,7 +173,7 @@ npx context-slimmer pack ./src --budget 4000 --diff`,
     ],
     howWeSolved: [
       "I built **FerroMote**: a declarative `.agent` DSL and Ahead-of-Time (AOT) Rust compiler written with **zero external crates** (pure Rust `std`).",
-      "It compiles your agent specification straight into a **312 KB stripped native binary** with **3.41 MB peak RSS (99.8% less RAM than Python)**, a **0.15 ms cold start**, compiled GBNF grammars (zero malformed-JSON retries), and **0.006 ms** System-1 SQLi/PII guardrails built right in."
+      "It compiles your agent specification straight into a **312 KB native binary** using just **3.41 MB of RAM (99.8% less than Python)**, a **0.15 ms cold start**, built-in strict JSON grammars (zero malformed-JSON retries), and **0.006 ms** local SQL-injection/PII guardrails."
     ],
     takeaway: "Agents are mostly deterministic glue code around inference. Compiling that glue to a 312 KB native binary makes edge AI deployments trivial.",
     terminal: `$ git clone https://github.com/yoursamitgupta/ferromote.git && cd ferromote && cargo run -- demo
@@ -184,10 +184,10 @@ Cold-Start Latency        : 0.15 ms (vs. 2,500 - 6,000 ms)
 System-1 SQLi Guardrail   : 0.006 ms (PII / SQLi blocked locally)
 Malformed JSON Retries    : 0 (compiled GBNF grammar)`,
     metrics: [
-      ["Distributable Size", "650 MB – 2.5 GB", "312 KB (0.30 MB)"],
-      ["Runtime Peak RSS", "~1,800 MB", "3.41 MB (99.8% less)"],
-      ["Cold-Start Latency", "2,500 – 6,000 ms", "0.15 ms"],
-      ["System-1 SQLi Guardrail", "15 – 80 ms", "0.006 ms"]
+      ["App Binary / Container Size", "650 MB – 2.5 GB", "312 KB (0.30 MB)"],
+      ["Peak Memory Usage (RAM)", "~1,800 MB", "3.41 MB (99.8% less)"],
+      ["Cold-Start Time", "2,500 – 6,000 ms", "0.15 ms"],
+      ["Local SQLi / PII Guardrail", "15 – 80 ms", "0.006 ms"]
     ],
     metricHeaders: ["Metric", "Typical Python Agent Stack", "FerroMote AOT Binary"],
     quickstart: `git clone https://github.com/yoursamitgupta/ferromote.git
