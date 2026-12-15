@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Engineering Blog — Amit Kumar Gupta | Local AI Cloud &amp; Open-Source Systems</title>
+  <meta name="description" content="Proof-first engineering articles, real measured benchmarks, and open-source architecture deep dives by Amit Kumar Gupta." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../styles.css?v=11" />
+  <style>
+    .blog-wrap { max-width: 1120px; margin: 0 auto; padding: 104px 24px 80px; }
+    .blog-hero { margin-bottom: 36px; }
+    .blog-hero h1 { font-size: clamp(2rem, 4vw, 2.8rem); line-height: 1.15; margin-bottom: 12px; }
+    .blog-hero p { color: var(--text2); max-width: 720px; font-size: 1.05rem; }
+    .blog-filters { display: flex; flex-wrap: wrap; gap: 10px; margin: 24px 0 32px; }
+    .filter-btn {
+      background: var(--surface); color: var(--text2); border: 1px solid var(--border);
+      padding: 6px 14px; border-radius: 999px; font-size: 0.85rem; cursor: pointer;
+      transition: var(--transition);
+    }
+    .filter-btn:hover, .filter-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .blog-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 22px; }
+    .post-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg);
+      padding: 24px; display: flex; flex-direction: column; gap: 12px;
+      cursor: pointer; transition: var(--transition);
+    }
+    .post-card:hover { transform: translateY(-3px); border-color: var(--accent); }
+    .post-badge {
+      display: inline-block; align-self: flex-start; font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem; padding: 3px 10px; border-radius: 999px;
+      background: rgba(99, 102, 241, 0.16); color: #a5b4fc; border: 1px solid rgba(99, 102, 241, 0.3);
+    }
+    .post-card h2 { font-size: 1.15rem; line-height: 1.35; color: var(--text); }
+    .post-card p { color: var(--text2); font-size: 0.92rem; flex: 1; }
+    .post-meta { display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--text3); font-family: 'JetBrains Mono', monospace; }
+    .reader { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: clamp(22px, 4vw, 44px); }
+    .back-btn {
+      display: inline-flex; align-items: center; gap: 8px; margin-bottom: 24px;
+      background: var(--surface); color: var(--text); border: 1px solid var(--border);
+      padding: 8px 16px; border-radius: 8px; cursor: pointer; font-size: 0.9rem;
+    }
+    .back-btn:hover { border-color: var(--accent); }
+    .reader h1 { font-size: clamp(1.6rem, 3.2vw, 2.3rem); line-height: 1.2; margin: 14px 0 12px; }
+    .reader h2 { font-size: 1.2rem; margin: 28px 0 12px; color: #c7d2fe; }
+    .reader p { color: var(--text2); margin-bottom: 14px; font-size: 1rem; }
+    .reader pre {
+      background: #07070c; border: 1px solid var(--border); border-radius: 12px;
+      padding: 18px; overflow-x: auto; font-family: 'JetBrains Mono', monospace;
+      font-size: 0.84rem; line-height: 1.55; color: #a7f3d0; margin: 14px 0;
+    }
+    .reader table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 0.9rem; }
+    .reader th, .reader td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--border); }
+    .reader th { color: var(--text); background: var(--surface); font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; }
+    .reader td { color: var(--text2); }
+    .reader-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+    .btn-primary {
+      background: var(--accent); color: #fff; text-decoration: none;
+      padding: 10px 18px; border-radius: 8px; font-weight: 600; font-size: 0.9rem; border: none; cursor: pointer;
+    }
+    .btn-secondary {
+      background: var(--surface); color: var(--text); text-decoration: none; border: 1px solid var(--border);
+      padding: 10px 18px; border-radius: 8px; font-weight: 500; font-size: 0.9rem; cursor: pointer;
+    }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <nav class="nav scrolled">
+    <div class="nav-inner">
+      <a href="../index.html" class="nav-logo">
+        <span class="logo-bracket">&lt;</span>Amit Kumar Gupta<span class="logo-bracket">/&gt;</span>
+      </a>
+      <div class="nav-links">
+        <a href="../index.html#operating-model">Operating Model</a>
+        <a href="../index.html#product">Product &amp; Builds</a>
+        <a href="../index.html#projects">Case Studies</a>
+        <a href="./" style="color: var(--accent3); font-weight: 600;">Blog</a>
+        <a href="../index.html#contact" class="nav-cta">Contact</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="blog-wrap">
+    <section id="listView">
+      <header class="blog-hero">
+        <span class="post-badge">Proof-First Engineering Blog · Local AI Cloud Series</span>
+        <h1>Real Benchmarks. <span class="gradient-text">Zero Fluff.</span></h1>
+        <p>Hands-on open-source architecture notes and real measured receipts from building a $0/month Local AI Cloud (<code>LocalFoundry</code>) and zero-egress AI developer tools.</p>
+      </header>
+      <div class="blog-filters" id="filterBar"></div>
+      <div class="blog-grid" id="postGrid"></div>
+    </section>
+
+    <article id="readerView" class="reader hidden"></article>
+  </main>
+
+  <script src="./posts.js?v=1"></script>
+  <script>
+    const posts = window.BLOG_POSTS || [];
+    const listView = document.getElementById('listView');
+    const readerView = document.getElementById('readerView');
+    const postGrid = document.getElementById('postGrid');
+    const filterBar = document.getElementById('filterBar');
+    let activeTag = 'All';
+
+    function esc(s) {
+      return String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+    }
+
+    function renderFilters() {
+      const tags = ['All', ...new Set(posts.flatMap(p => p.tags))];
+      filterBar.innerHTML = tags.map(t =>
+        `<button class="filter-btn ${t === activeTag ? 'active' : ''}" data-tag="${esc(t)}">${esc(t)}</button>`
+      ).join('');
+      filterBar.querySelectorAll('button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeTag = btn.dataset.tag;
+          renderFilters();
+          renderGrid();
+        });
+      });
+    }
+
+    function renderGrid() {
+      const filtered = activeTag === 'All' ? posts : posts.filter(p => p.tags.includes(activeTag));
+      postGrid.innerHTML = filtered.map(p => `
+        <article class="post-card" data-slug="${esc(p.slug)}" tabindex="0" role="button">
+          <span class="post-badge">${esc(p.badge)}</span>
+          <h2>${esc(p.title)}</h2>
+          <p>${esc(p.summary)}</p>
+          <div class="post-meta">
+            <span>${esc(p.date)}</span>
+            <span>${esc(p.readTime)} →</span>
+          </div>
+        </article>
+      `).join('');
+      postGrid.querySelectorAll('.post-card').forEach(card => {
+        const open = () => { location.hash = card.dataset.slug; };
+        card.addEventListener('click', open);
+        card.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
+      });
+    }
+
+    function renderPost(slug) {
+      const p = posts.find(x => x.slug === slug);
+      if (!p) {
+        readerView.classList.add('hidden');
+        listView.classList.remove('hidden');
+        return;
+      }
+      const thead = `<tr>${p.metricHeaders.map(h => `<th>${esc(h)}</th>`).join('')}</tr>`;
+      const tbody = p.metrics.map(row => `<tr>${row.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('');
+      readerView.innerHTML = `
+        <button class="back-btn" id="backBtn">← All Articles</button>
+        <div><span class="post-badge">${esc(p.badge)} · ${esc(p.date)} · ${esc(p.readTime)}</span></div>
+        <h1>${esc(p.title)}</h1>
+        <p>${esc(p.summary)}</p>
+        <h2>The Real-World Problem</h2>
+        <p>${esc(p.problem)}</p>
+        <h2>The Receipt (Measured Output)</h2>
+        <pre>${esc(p.terminal)}</pre>
+        <h2>Benchmark Summary</h2>
+        <div style="overflow-x:auto;"><table><thead>${thead}</thead><tbody>${tbody}</tbody></table></div>
+        <h2>60-Second Quickstart</h2>
+        <pre>${esc(p.quickstart)}</pre>
+        <h2>Local AI Cloud Synergy</h2>
+        <p>${esc(p.synergy)}</p>
+        <div class="reader-actions">
+          <a class="btn-primary" href="${esc(p.repoUrl)}" target="_blank" rel="noopener noreferrer">View GitHub Repo ↗</a>
+          <button class="btn-secondary" id="copyLinkBtn">Copy Article Link</button>
+        </div>
+      `;
+      document.getElementById('backBtn').addEventListener('click', () => { location.hash = ''; });
+      document.getElementById('copyLinkBtn').addEventListener('click', async (e) => {
+        try {
+          await navigator.clipboard.writeText(location.href);
+          e.target.textContent = 'Copied!';
+          setTimeout(() => { e.target.textContent = 'Copy Article Link'; }, 1800);
+        } catch {}
+      });
+      listView.classList.add('hidden');
+      readerView.classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function syncRoute() {
+      const slug = location.hash.replace(/^#/, '');
+      if (slug) renderPost(slug);
+      else {
+        readerView.classList.add('hidden');
+        listView.classList.remove('hidden');
+      }
+    }
+
+    renderFilters();
+    renderGrid();
+    syncRoute();
+    window.addEventListener('hashchange', syncRoute);
+  </script>
+</body>
+</html>
