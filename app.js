@@ -179,6 +179,37 @@ const PILLAR_LABELS = {
 
 const CASE_STUDIES = [
   {
+    id: 'localfoundry',
+    pillar: 'guardrails',
+    featured: true,
+    icon: '🏭',
+    title: 'LocalFoundry (localfoundry)',
+    badges: ['MIT', 'Zero-Egress', 'Mobile PWA'],
+    constraint:
+      'Running local LLMs on commodity Intel NUCs/mini-PCs with default settings causes 3–4 tok/s stalls, RAM swapping, and fragmented tooling across home devices.',
+    architecture:
+      'Hardware auto-tuner (Flash Attention, Q8_0 KV, zram, dynamic num_ctx), Virtual Context Engine (Sink pinning + middle AST code folding + async 1.5B shadow memory), Smart Intent Router + Parallel Multi-Node Map-Reduce, and a Gemini-style 5-tab Mobile PWA over Tailscale.',
+    metrics: [
+      { label: '+82% prefill (25.62 tok/s) · +18.5% gen on Intel i5 NUC', kind: 'measured' },
+      { label: '0 MB swap · 3-node Tailscale Mesh · MIT', kind: 'measured' },
+    ],
+    quickstart: 'git clone https://github.com/yoursamitgupta/localfoundry && cd localfoundry && pip install -e . && localfoundry probe',
+    repo: 'yoursamitgupta/localfoundry',
+    repoUrl: 'https://github.com/yoursamitgupta/localfoundry',
+    demoUrl: 'https://github.com/yoursamitgupta/localfoundry#60-second-quickstart',
+    adrDiagram: `Mobile PWA (/ui) / IDE ──▶ localfoundry serve (:8090/v1)
+                                   │
+             ┌─────────────────────┼─────────────────────┐
+             ▼                     ▼                     ▼
+   Virtual Context Engine   Smart Intent Router   Parallel Map-Reduce
+   (<=6K Budget + Folding)  (code/reason/fast)    (Dual-NUC Combine)
+             └─────────────────────┬─────────────────────┘
+                                   ▼
+            Mac M4 (Heavy) │ NUC #2 (Fast 3B) │ NUC #1 (Coder 7B)`,
+    tradeoffs:
+      'Measured AVX2 CPU (25.62 tok/s) beat Kaby Lake Vulkan iGPU (14.29 tok/s) on identical i5-7260U NUCs; keeps pure Python stdlib + httpx/pyyaml with SQLite cross-device history.',
+  },
+  {
     id: 'mcp-shield',
     pillar: 'guardrails',
     featured: true,
@@ -636,6 +667,11 @@ const TRACK_META = {
     labels: ['SDET & Quality Architecture', 'AI & FDE', 'Systems & Leadership'],
     trust: { license: 'Apache-2.0', privacy: 'Zero-Egress', security: 'SECURITY.md + SBOM' },
   },
+  localfoundry: {
+    tracks: ['ai-fde', 'systems-lead', 'product-0to1', 'sdet-quality'],
+    labels: ['AI & FDE', 'Systems & Leadership', '0-to-1 Product'],
+    trust: { license: 'MIT', privacy: 'Zero-Egress / Tailscale', security: 'SECURITY.md + CI' },
+  },
   'mcp-shield': {
     tracks: ['ai-fde', 'sdet-quality', 'systems-lead'],
     labels: ['AI & FDE', 'SDET & Quality Architecture', 'Systems & Leadership'],
@@ -698,7 +734,7 @@ const TRACK_META = {
   },
 };
 
-const FLAGSHIP_IDS = new Set(['mcp-shield', 'robotframework-aiguard', 'ai-eval-gate', 'llm-smart-route']);
+const FLAGSHIP_IDS = new Set(['localfoundry', 'mcp-shield', 'robotframework-aiguard', 'ai-eval-gate', 'llm-smart-route']);
 
 function renderCaseStudies(track = 'all') {
   const grid = document.getElementById('projectsGrid');
