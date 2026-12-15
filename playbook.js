@@ -58,7 +58,7 @@
       hook: 'Recurring value triggers drive organic retention without paid re-acquisition.',
       definition: 'Designing product loops where each user interaction compounds future utility (saved context, rewards, or CI baselines).',
       whyItMatters: 'Novelty AI tools churn in 14 days; habit-forming workflows become daily infrastructure.',
-      example: 'Learned from shipping consumer products like Dekho & Jeeto Rewards at Zapr and local card-reward routing in FinEdge.',
+      example: 'Learned from shipping 0-to-1 consumer products like Dekho & Jeeto Rewards and local card-reward routing in FinEdge.',
     },
     {
       id: 'inference-economics',
