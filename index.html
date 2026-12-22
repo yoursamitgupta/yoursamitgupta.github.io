@@ -4,6 +4,19 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="dark light" />
+  <script>
+    try {
+      var mode = localStorage.getItem('portfolio-theme-mode') || 'auto';
+      var hr = new Date().getHours();
+      var resolved = (mode === 'light' || mode === 'dark') ? mode : (hr >= 6 && hr < 19 ? 'light' : 'dark');
+      document.documentElement.dataset.theme = resolved;
+      document.documentElement.dataset.themeMode = mode;
+      document.querySelector('meta[name="color-scheme"]').content = resolved;
+    } catch (e) {
+      document.documentElement.dataset.theme = 'dark';
+    }
+  </script>
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: https:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests" />
   <meta name="referrer" content="no-referrer" />
   <title>Amit Kumar Gupta — Principal Systems, Quality &amp; AI Architect | Engineering Leader &amp; 0-to-1 Product Builder</title>
@@ -18,7 +31,7 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap"
     rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=11" />
+  <link rel="stylesheet" href="styles.css?v=12" />
 </head>
 
 <body>
@@ -26,8 +39,23 @@
   <!-- NAV -->
   <nav class="nav" id="nav">
     <div class="nav-inner">
-      <a href="#" class="nav-logo">
-        <span class="logo-bracket">&lt;</span>Amit Kumar Gupta<span class="logo-bracket">/&gt;</span>
+      <a href="#" class="nav-logo" aria-label="Amit Kumar Gupta — Home">
+        <span class="brand-emblem" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 2.5L20.5 7.25V16.75L12 21.5L3.5 16.75V7.25L12 2.5Z" stroke="url(#akgGrad)" stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="M8.5 15.5L12 7.5L15.5 15.5M9.8 13H14.2" stroke="url(#akgGrad)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+            <defs>
+              <linearGradient id="akgGrad" x1="3.5" y1="2.5" x2="20.5" y2="21.5" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#6366F1"/>
+                <stop offset="1" stop-color="#06B6D4"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </span>
+        <span class="brand-lockup">
+          <span class="brand-name">Amit Kumar Gupta</span>
+          <span class="brand-role">Systems · AI</span>
+        </span>
       </a>
       <div class="nav-links">
         <a href="#operating-model">Operating Model</a>
@@ -61,6 +89,9 @@
           </div>
         </div>
         <a href="#contact" class="nav-cta">Contact</a>
+        <button type="button" class="theme-mode-btn" id="themeModeBtn" title="Cycle theme: Auto (local daytime/nighttime) → Dark → Light" aria-label="Toggle theme mode">
+          Auto
+        </button>
       </div>
       <button class="nav-menu-btn" id="menuBtn" aria-label="Menu">☰</button>
     </div>
@@ -547,6 +578,34 @@
   <script src="app.js?v=9"></script>
   <script src="playbook.js?v=2"></script>
   <script src="runbooks.js?v=1"></script>
+  <script>
+    (function () {
+      const btn = document.getElementById('themeModeBtn');
+      if (!btn) return;
+      function resolve(mode) {
+        if (mode === 'light' || mode === 'dark') return mode;
+        const h = new Date().getHours();
+        return h >= 6 && h < 19 ? 'light' : 'dark';
+      }
+      function apply(mode) {
+        const res = resolve(mode);
+        document.documentElement.dataset.theme = res;
+        document.documentElement.dataset.themeMode = mode;
+        const meta = document.querySelector('meta[name="color-scheme"]');
+        if (meta) meta.setAttribute('content', res);
+        btn.textContent = mode === 'auto' ? (res === 'light' ? '☀ Auto' : '☾ Auto') : (mode === 'dark' ? '☾ Dark' : '☀ Light');
+      }
+      let mode = 'auto';
+      try { mode = localStorage.getItem('portfolio-theme-mode') || 'auto'; } catch {}
+      apply(mode);
+      btn.addEventListener('click', () => {
+        mode = mode === 'auto' ? 'dark' : mode === 'dark' ? 'light' : 'auto';
+        try { localStorage.setItem('portfolio-theme-mode', mode); } catch {}
+        apply(mode);
+      });
+      setInterval(() => { if (mode === 'auto') apply('auto'); }, 60000);
+    })();
+  </script>
 </body>
 
 </html>
