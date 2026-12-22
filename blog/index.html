@@ -3,8 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Engineering Blog — Amit Kumar Gupta | Local AI Cloud &amp; Open-Source Systems</title>
-  <meta name="description" content="First-person engineering stories, real measured benchmarks, and open-source architecture deep dives by Amit Kumar Gupta." />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: https:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests" />
+  <meta name="referrer" content="no-referrer" />
+  <title>Open-Source Engineering Blog — Local AI Cloud, Security &amp; Systems</title>
+  <meta name="description" content="Open-source engineering guides, reproducible benchmarks, and architecture deep dives for local AI, security, and developer tooling." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
@@ -109,7 +111,22 @@
       background: var(--surface); color: var(--text); text-decoration: none; border: 1px solid var(--border);
       padding: 10px 18px; border-radius: 8px; font-weight: 500; font-size: 0.9rem; cursor: pointer;
     }
-    .hidden { display: none; }
+    .diagram-box {
+      margin: 22px 0 26px; padding: 14px; border-radius: 14px;
+      background: #0d1117; border: 1px solid var(--border); overflow-x: auto;
+    }
+    .diagram-box svg { width: 100%; height: auto; display: block; min-width: 520px; }
+    .decision-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px; margin: 16px 0 24px;
+    }
+    .decision-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 14px;
+    }
+    .decision-need { font-size: 0.84rem; color: var(--text2); margin-bottom: 6px; }
+    .decision-pick { font-family: 'JetBrains Mono', monospace; font-size: 0.82rem; font-weight: 700; color: var(--accent2); }
+    .hidden { display: none !important; }
   </style>
 </head>
 <body>
@@ -169,9 +186,9 @@
   <main class="blog-wrap">
     <section id="listView">
       <header class="blog-hero">
-        <span class="post-badge">Field Notes · Local AI Cloud Series</span>
-        <h1>Real Engineering War Stories. <span class="gradient-text">Measured Receipts.</span></h1>
-        <p>No hype, no academic papers—just what broke in real life, what failed on the first try, and the open-source tools we built to fix it on our $0/month Local AI Cloud.</p>
+        <span class="post-badge">System Design · Stack Comparisons · AI Engineering Crash Course</span>
+        <h1>Visual Architecture Guides. <span class="gradient-text">Reproducible Benchmarks.</span></h1>
+        <p>Component-level tech-stack comparisons (Databases, Queues, MicroVMs, Protocols), hands-on AI &amp; MCP engineering crash courses, and local-first open-source deep dives.</p>
       </header>
       <div class="series-tabs" id="seriesBar"></div>
       <div class="blog-grid" id="postGrid"></div>
@@ -180,7 +197,8 @@
     <article id="readerView" class="reader hidden"></article>
   </main>
 
-  <script src="./posts.js?v=5"></script>
+  <script src="./posts.js?v=6"></script>
+  <script src="./visual-series.js?v=1"></script>
   <script>
     const posts = window.BLOG_POSTS || [];
     const listView = document.getElementById('listView');
@@ -197,7 +215,9 @@
     }
 
     const SERIES = [
-      { id: 'all', label: `All Stories (${posts.length})` },
+      { id: 'all', label: `All Articles (${posts.length})` },
+      { id: 'comparisons', label: `Stack Comparisons (${posts.filter(p => p.series === 'comparisons').length})` },
+      { id: 'ai-crash-course', label: `AI Crash Course (${posts.filter(p => p.series === 'ai-crash-course').length})` },
       { id: 'local-cloud', label: `Local AI Cloud (${posts.filter(p => p.series === 'local-cloud').length})` },
       { id: 'finops', label: `FinOps & Routing (${posts.filter(p => p.series === 'finops').length})` },
       { id: 'privacy', label: `Privacy & Security (${posts.filter(p => p.series === 'privacy').length})` },
@@ -262,38 +282,46 @@
 
       const thead = `<tr>${p.metricHeaders.map(h => `<th>${esc(h)}</th>`).join('')}</tr>`;
       const tbody = p.metrics.map(row => `<tr>${row.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('');
+      const diagramSvg = (p.diagramId && window.BLOG_DIAGRAMS && window.BLOG_DIAGRAMS[p.diagramId]) || '';
+      const decisionHtml = Array.isArray(p.decisionChecklist) && p.decisionChecklist.length
+        ? `<h2>When to Choose Which</h2><div class="decision-grid">${p.decisionChecklist.map(d =>
+            `<div class="decision-card"><div class="decision-need">${esc(d.need)}</div><div class="decision-pick">→ ${esc(d.pick)}</div></div>`
+          ).join('')}</div>`
+        : '';
 
       readerView.innerHTML = `
-        <button class="back-btn" id="backBtn">← Back to All Stories</button>
+        <button class="back-btn" id="backBtn">← Back to All Articles</button>
         <div><span class="post-badge">${esc(p.badge)} · ${esc(p.readTime)}</span></div>
         <h1>${esc(p.title)}</h1>
         <p class="reader-subtitle">${esc(p.subtitle)}</p>
+        ${diagramSvg ? `<div class="diagram-box">${diagramSvg}</div>` : ''}
 
         <div class="article-tabs" role="tablist">
-          <button class="article-tab active" data-panel="storyPanel" role="tab">1. The Real Story</button>
-          <button class="article-tab" data-panel="proofPanel" role="tab">2. Benchmarks &amp; Receipts</button>
-          <button class="article-tab" data-panel="tryPanel" role="tab">3. Try It + Local Cloud</button>
+          <button class="article-tab active" data-panel="storyPanel" role="tab">1. Problem &amp; Architecture</button>
+          <button class="article-tab" data-panel="proofPanel" role="tab">2. Comparison &amp; Code</button>
+          <button class="article-tab" data-panel="tryPanel" role="tab">3. Try It Locally</button>
         </div>
 
         <section id="storyPanel" class="tab-panel">
-          <h2>How It Started</h2>
+          <h2>The Problem</h2>
           ${p.story.map(para => `<p>${renderInline(para)}</p>`).join('')}
 
           <div class="callout-pain">
-            <div class="callout-pain-title">What Failed on the First Try</div>
+            <div class="callout-pain-title">Common Pitfalls</div>
             ${p.whatFailed.map(para => `<p style="margin-bottom:8px;">${renderInline(para)}</p>`).join('')}
           </div>
 
-          <h2>How We Actually Solved It</h2>
+          <h2>Component Architecture &amp; Trade-Offs</h2>
           ${p.howWeSolved.map(para => `<p>${renderInline(para)}</p>`).join('')}
+          ${decisionHtml}
 
           <div class="callout-takeaway">
-            <strong>Key Lesson:</strong> ${renderInline(p.takeaway)}
+            <strong>Key Takeaway:</strong> ${renderInline(p.takeaway)}
           </div>
         </section>
 
         <section id="proofPanel" class="tab-panel hidden">
-          <h2>Live Measured Output</h2>
+          <h2>Reproducible Output</h2>
           <pre>${esc(p.terminal)}</pre>
           <h2>Before vs. After Benchmarks</h2>
           <div style="overflow-x:auto;"><table><thead>${thead}</thead><tbody>${tbody}</tbody></table></div>
@@ -302,7 +330,7 @@
         <section id="tryPanel" class="tab-panel hidden">
           <h2>Run It Locally in 60 Seconds</h2>
           <pre>${esc(p.quickstart)}</pre>
-          <h2>How It Connects to Our Local AI Cloud</h2>
+          <h2>How It Fits Into a Local AI Stack</h2>
           <p>${renderInline(p.synergy)}</p>
         </section>
 
