@@ -495,7 +495,7 @@
           </section>
 
           <div class="reader-actions">
-            <a class="btn-primary" href="${esc(p.repoUrl)}" target="_blank" rel="noopener noreferrer">Explore GitHub Repo ↗</a>
+            ${p.repoUrl ? `<a class="btn-primary" href="${esc(p.repoUrl)}" target="_blank" rel="noopener noreferrer">Explore GitHub Repo ↗</a>` : ''}
             <button class="btn-secondary" id="copyLinkBtn">Copy Article Link</button>
           </div>
         `;

@@ -288,7 +288,6 @@
       title: 'MongoDB vs. DynamoDB vs. PostgreSQL (JSONB): Storage Engines, Partitioning & Cost Traps',
       subtitle: 'A component-level engineering breakdown of document stores, serverless key-value tables, and relational JSONB—so teams pick the right database before migrations hurt.',
       tags: ['Databases', 'System Design', 'MongoDB', 'DynamoDB', 'PostgreSQL'],
-      repoUrl: 'https://github.com/yoursamitgupta',
       story: [
         'Choosing between **MongoDB**, **Amazon DynamoDB**, and **PostgreSQL (with JSONB)** is one of the highest-leverage architectural decisions a team makes. On paper, all three store JSON payloads. Under production traffic, their storage engines, query planners, and billing curves behave like completely different machines.',
         'Teams frequently pick DynamoDB for "infinite scale" only to discover they need ad-hoc analytics queries six months later—or pick MongoDB for schema flexibility only to hit working-set RAM walls when secondary indexes outgrow instance memory.'
@@ -343,7 +342,6 @@ docker run -d --name pg-jsonb -e POSTGRES_PASSWORD=dev -p 5432:5432 pgvector/pgv
       title: 'Kafka vs. RabbitMQ vs. Redis Streams: Logs, Brokers, Backpressure & Ordering',
       subtitle: 'Why treating Kafka like a task queue causes operational pain—and how to choose between append-only event logs, smart AMQP brokers, and in-memory streams.',
       tags: ['System Design', 'Kafka', 'RabbitMQ', 'Redis', 'Distributed Systems'],
-      repoUrl: 'https://github.com/yoursamitgupta',
       story: [
         'Distributed systems rely on asynchronous messaging to decouple services, absorb traffic spikes, and prevent cascading failures. Yet engineering teams routinely conflate **event streaming logs** (Kafka) with **work/task queues** (RabbitMQ).',
         'Understanding one architectural distinction—**pull-based durable log with replay** vs. **push-based broker that deletes messages after ACK**—immediately clarifies which tool fits your workload.'
@@ -390,7 +388,6 @@ docker run -d --name redis-stream -p 6379:6379 redis:7-alpine`,
       title: 'Docker Containers vs. MicroVMs (Firecracker & libkrun): Kernel Isolation for AI Agents',
       subtitle: 'Why Linux namespaces and cgroups are not a true security boundary for untrusted AI-generated code—and how lightweight MicroVMs close the gap in ~125ms.',
       tags: ['Docker', 'MicroVM', 'Firecracker', 'Security', 'AI Agents'],
-      repoUrl: 'https://github.com/yoursamitgupta',
       story: [
         'For trusted first-party microservices, **Docker/OCI containers** are unbeatable: fast startup, tiny memory footprint, and universal tooling. However, AI coding agents, plugin sandboxes, and multi-tenant serverless functions execute **untrusted code**.',
         'Every Docker container on a host shares the **exact same Linux kernel**. A single kernel privilege-escalation vulnerability (`Dirty Pipe`, `io_uring`, `netfilter`) lets a compromised container escape to the host and read sibling secrets.'
@@ -436,7 +433,6 @@ ls -l /dev/kvm && uname -r`,
       title: 'REST vs. gRPC vs. GraphQL vs. MCP: Choosing the Right Protocol for APIs & AI Agents',
       subtitle: 'How HTTP/JSON, binary Protobuf, typed graph queries, and Model Context Protocol (MCP) fit together in modern distributed systems.',
       tags: ['REST', 'gRPC', 'GraphQL', 'MCP', 'API Design'],
-      repoUrl: 'https://github.com/yoursamitgupta',
       story: [
         'Modern engineering teams no longer pick a single API protocol for everything. Public web clients, internal microservices, mobile dashboards, and LLM coding agents have fundamentally different wire and discovery requirements.',
         'The arrival of **MCP (Model Context Protocol)** added a fourth standard: a JSON-RPC interface built specifically so AI models can dynamically discover tools, inspect input schemas, and invoke capabilities safely.'
@@ -491,7 +487,6 @@ npx --yes @modelcontextprotocol/inspector`,
       title: 'The Modern AI Stack Crash Course: Tokens, Embeddings, Vector DBs, Rerankers & KV Cache',
       subtitle: 'A no-fluff systems guide to every core component inside a production AI application—how each piece works, where latency hides, and how to keep costs predictable.',
       tags: ['AI Crash Course', 'LLM', 'Embeddings', 'Vector DB', 'KV Cache'],
-      repoUrl: 'https://github.com/yoursamitgupta',
       story: [
         'Most tutorials make AI look like a single `fetch("/v1/chat/completions")` call. In production, the LLM is only ~20% of the system. The other 80% is **chunking, embeddings, hybrid retrieval, reranking, KV-cache management, tool sandboxing, and automated evals**.',
         'This crash course breaks down each building block from first principles so any backend or frontend engineer can architect reliable AI systems.'
@@ -542,7 +537,6 @@ ollama pull nomic-embed-text && ollama pull qwen2.5-coder:7b`,
       title: 'How to Build a Production MCP Server From Scratch (TypeScript, Zod & Security Guardrails)',
       subtitle: 'Step-by-step blueprint for exposing your internal APIs, databases, or security feeds to Cursor, Claude Code, and VS Code using Model Context Protocol.',
       tags: ['AI Crash Course', 'MCP', 'TypeScript', 'Zod', 'Security'],
-      repoUrl: 'https://github.com/yoursamitgupta',
       story: [
         '**Model Context Protocol (MCP)** is the USB-C port for AI applications. Instead of writing custom glue code for every IDE or agent framework, you build **one MCP server** that exposes typed `Tools` (actions), `Resources` (read-only data), and `Prompts` (reusable workflows).',
         'Building a toy MCP server takes 20 lines of TypeScript; building a **production-safe** MCP server requires strict input validation, read-only defaults, timeout caps, and schema pinning against tool-description prompt injection.'
@@ -603,7 +597,6 @@ npx @modelcontextprotocol/inspector node dist/index.js`,
       title: 'How to Build Reliable AI Agents: ReAct Loops, Memory, Policy Gates & Deterministic Verifiers',
       subtitle: 'Why naive while-true agent loops burn tokens and hallucinate—and how to engineer bounded, verifiable, production-grade AI agents.',
       tags: ['AI Crash Course', 'AI Agents', 'Tool Calling', 'Guardrails', 'Evals'],
-      repoUrl: 'https://github.com/yoursamitgupta',
       story: [
         'An **AI Agent** is not magic—it is a **control loop** where an LLM observes state, selects a typed tool, executes it, inspects the result, and repeats until a **verifiable completion condition** is met.',
         'The difference between a fragile weekend demo and a production agent is **bounded execution**: hard step limits, explicit state transitions, human-in-the-loop (HITL) approval gates for destructive actions, and deterministic verification (tests, linters, schema validators).'
@@ -663,7 +656,6 @@ async function runBoundedAgent(goal: string, maxSteps = 8) {
       title: 'RAG vs. Fine-Tuning vs. Long-Context LLMs: Latency, Cost per 1M Tokens & Accuracy Trade-Offs',
       subtitle: 'Stop fine-tuning models to memorize changing facts—here is the engineering decision framework for choosing retrieval, LoRA fine-tuning, or cached long context.',
       tags: ['AI Crash Course', 'RAG', 'Fine-Tuning', 'Long Context', 'FinOps'],
-      repoUrl: 'https://github.com/yoursamitgupta',
       story: [
         'Every team building with LLMs hits the same question: **"How do we teach the model about our company data?"** Choosing the wrong approach wastes weeks of GPU time or produces confident hallucinations.',
         'The golden rule is simple: **RAG teaches the model fresh facts; Fine-Tuning teaches the model new behavior, style, or format; Long-Context synthesizes a bounded set of documents holistically.**'
