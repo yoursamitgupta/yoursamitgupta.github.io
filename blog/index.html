@@ -3,544 +3,107 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <script>
+    try {
+      var t = localStorage.getItem('blog-theme') || 'light';
+      document.documentElement.dataset.theme = t === 'dark' ? 'dark' : 'light';
+      document.querySelector('meta[name="color-scheme"]').content = document.documentElement.dataset.theme;
+    } catch (e) {
+      document.documentElement.dataset.theme = 'light';
+    }
+  </script>
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: https:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests" />
   <meta name="referrer" content="no-referrer" />
-  <title>Open-Source Engineering Blog — Local AI Cloud, Security &amp; Systems</title>
-  <meta name="description" content="Open-source engineering guides, reproducible benchmarks, and architecture deep dives for local AI, security, and developer tooling." />
+  <title>Engineering Publication — Amit Kumar Gupta</title>
+  <meta name="description" content="Minimalist engineering publication covering system design comparisons, AI/MCP crash courses, and reproducible open-source builds." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="../styles.css?v=11" />
-  <style>
-    .blog-wrap { max-width: 1120px; margin: 0 auto; padding: 104px 24px 80px; }
-    .blog-hero { margin-bottom: 32px; }
-    .blog-hero h1 { font-size: clamp(2rem, 4vw, 2.8rem); line-height: 1.15; margin: 10px 0 12px; }
-    .blog-hero p { color: var(--text2); max-width: 740px; font-size: 1.05rem; }
-
-    /* Series tabs */
-    .series-tabs {
-      display: flex; flex-wrap: wrap; gap: 10px;
-      border-bottom: 1px solid var(--border); padding-bottom: 16px; margin-bottom: 28px;
-    }
-    .series-tab {
-      background: var(--surface); color: var(--text2); border: 1px solid var(--border);
-      padding: 8px 16px; border-radius: 10px; font-size: 0.88rem; font-weight: 500;
-      cursor: pointer; transition: var(--transition);
-    }
-    .series-tab:hover { color: var(--text); border-color: var(--accent); }
-    .series-tab.active {
-      background: linear-gradient(135deg, var(--accent), var(--accent2));
-      color: #fff; border-color: transparent;
-    }
-
-    .blog-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 22px; }
-    .post-card {
-      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg);
-      padding: 24px; display: flex; flex-direction: column; gap: 12px;
-      cursor: pointer; transition: var(--transition);
-    }
-    .post-card:hover { transform: translateY(-3px); border-color: var(--accent); }
-    .post-badge {
-      display: inline-block; align-self: flex-start; font-family: 'JetBrains Mono', monospace;
-      font-size: 0.72rem; padding: 3px 10px; border-radius: 999px;
-      background: rgba(99, 102, 241, 0.16); color: #a5b4fc; border: 1px solid rgba(99, 102, 241, 0.3);
-    }
-    .post-card h2 { font-size: 1.14rem; line-height: 1.38; color: var(--text); }
-    .post-card p { color: var(--text2); font-size: 0.92rem; flex: 1; line-height: 1.55; }
-    .post-meta { display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--text3); font-family: 'JetBrains Mono', monospace; }
-
-    /* Article Reader */
-    .reader {
-      background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius-lg);
-      padding: clamp(22px, 4vw, 48px); max-width: 880px; margin: 0 auto;
-    }
-    .back-btn {
-      display: inline-flex; align-items: center; gap: 8px; margin-bottom: 22px;
-      background: var(--surface); color: var(--text); border: 1px solid var(--border);
-      padding: 8px 16px; border-radius: 8px; cursor: pointer; font-size: 0.88rem;
-    }
-    .back-btn:hover { border-color: var(--accent); }
-    .reader h1 { font-size: clamp(1.65rem, 3.2vw, 2.35rem); line-height: 1.22; margin: 14px 0 12px; }
-    .reader-subtitle { color: var(--text2); font-size: 1.08rem; line-height: 1.6; margin-bottom: 24px; }
-
-    /* Interactive Multi-Tab Reader Bar */
-    .article-tabs {
-      display: flex; flex-wrap: wrap; gap: 8px;
-      background: var(--surface); padding: 6px; border-radius: 12px;
-      border: 1px solid var(--border); margin-bottom: 28px;
-    }
-    .article-tab {
-      flex: 1 1 auto; text-align: center;
-      background: transparent; color: var(--text2); border: none;
-      padding: 9px 14px; border-radius: 8px; font-size: 0.86rem; font-weight: 600;
-      cursor: pointer; transition: var(--transition);
-    }
-    .article-tab:hover { color: var(--text); }
-    .article-tab.active { background: var(--accent); color: #fff; }
-
-    .reader h2 { font-size: 1.22rem; margin: 26px 0 12px; color: #e2e8f0; }
-    .reader p { color: #cbd5e1; margin-bottom: 16px; font-size: 1.02rem; line-height: 1.75; }
-    .callout-pain {
-      background: rgba(245, 158, 11, 0.08); border-left: 3px solid var(--orange);
-      padding: 16px 20px; border-radius: 0 12px 12px 0; margin: 20px 0;
-    }
-    .callout-pain-title {
-      font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; text-transform: uppercase;
-      letter-spacing: 0.06em; color: var(--orange); margin-bottom: 8px; font-weight: 700;
-    }
-    .callout-takeaway {
-      background: rgba(16, 185, 129, 0.08); border-left: 3px solid var(--green);
-      padding: 16px 20px; border-radius: 0 12px 12px 0; margin: 24px 0;
-      font-size: 1.02rem; color: #d1fae5;
-    }
-    .reader pre {
-      background: #07070c; border: 1px solid var(--border); border-radius: 12px;
-      padding: 18px; overflow-x: auto; font-family: 'JetBrains Mono', monospace;
-      font-size: 0.84rem; line-height: 1.58; color: #a7f3d0; margin: 14px 0;
-    }
-    .reader table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 0.92rem; }
-    .reader th, .reader td { text-align: left; padding: 11px 14px; border-bottom: 1px solid var(--border); }
-    .reader th { color: var(--text); background: var(--surface); font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; }
-    .reader td { color: #cbd5e1; }
-    .reader-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; padding-top: 22px; border-top: 1px solid var(--border); }
-    .btn-primary {
-      background: var(--accent); color: #fff; text-decoration: none;
-      padding: 10px 18px; border-radius: 8px; font-weight: 600; font-size: 0.9rem; border: none; cursor: pointer;
-    }
-    .btn-secondary {
-      background: var(--surface); color: var(--text); text-decoration: none; border: 1px solid var(--border);
-      padding: 10px 18px; border-radius: 8px; font-weight: 500; font-size: 0.9rem; cursor: pointer;
-    }
-    .diagram-box {
-      margin: 22px 0 26px; padding: 14px; border-radius: 14px;
-      background: #0d1117; border: 1px solid var(--border); overflow-x: auto;
-    }
-    .diagram-box svg { width: 100%; height: auto; display: block; min-width: 520px; }
-    .decision-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 12px; margin: 16px 0 24px;
-    }
-    .decision-card {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 12px; padding: 14px;
-    }
-    .decision-need { font-size: 0.84rem; color: var(--text2); margin-bottom: 6px; }
-    .decision-pick { font-family: 'JetBrains Mono', monospace; font-size: 0.82rem; font-weight: 700; color: var(--accent2); }
-    /* Editorial Magazine Layout for General Tech & AI Guides */
-    .track-switcher {
-      display: inline-flex; flex-wrap: wrap; gap: 8px; padding: 6px;
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 14px; margin-bottom: 18px;
-    }
-    .track-btn {
-      background: transparent; color: var(--text2); border: 1px solid transparent;
-      padding: 9px 16px; border-radius: 10px; font-size: 0.88rem; font-weight: 600;
-      cursor: pointer; transition: var(--transition);
-    }
-    .track-btn:hover { color: var(--text); }
-    .track-btn.active {
-      background: linear-gradient(135deg, rgba(6,182,212,0.18), rgba(16,185,129,0.18));
-      color: var(--text); border-color: rgba(6,182,212,0.45);
-    }
-    .editorial-reader { max-width: 820px; margin: 0 auto; }
-    .editorial-kicker {
-      display: inline-flex; align-items: center; gap: 8px;
-      font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; font-weight: 700;
-      color: #22d3ee; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 10px;
-    }
-    .editorial-meta {
-      display: flex; flex-wrap: wrap; gap: 14px; align-items: center;
-      font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; color: var(--text2);
-      padding-bottom: 18px; margin-bottom: 22px; border-bottom: 1px solid var(--border);
-    }
-    .editorial-tldr {
-      background: linear-gradient(135deg, rgba(6,182,212,0.08), rgba(16,185,129,0.06));
-      border: 1px solid rgba(6,182,212,0.3); border-radius: 14px;
-      padding: 18px 20px; margin: 22px 0 28px;
-    }
-    .editorial-tldr-title {
-      font-family: 'JetBrains Mono', monospace; font-size: 0.76rem; font-weight: 700;
-      color: #22d3ee; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 8px;
-    }
-    .editorial-section { margin: 32px 0; }
-    .editorial-section-num {
-      font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; color: #10b981;
-      margin-right: 8px;
-    }
-    .editorial-tag-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-    .editorial-tag {
-      font-family: 'JetBrains Mono', monospace; font-size: 0.74rem;
-      padding: 3px 9px; border-radius: 6px; background: var(--surface);
-      border: 1px solid var(--border); color: var(--text2);
-    }
-    .post-card.editorial-card {
-      border-top: 3px solid #06b6d4;
-    }
-    .post-card.project-card {
-      border-top: 3px solid #6366f1;
-    }
-    .hidden { display: none !important; }
-  </style>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./blog.css?v=1" />
 </head>
 <body>
-  <!-- FULL CONSISTENT NAV (Matches index.html — no tabs hidden!) -->
-  <nav class="nav scrolled" id="nav">
-    <div class="nav-inner">
-      <a href="../index.html" class="nav-logo">
-        <span class="logo-bracket">&lt;</span>Amit Kumar Gupta<span class="logo-bracket">/&gt;</span>
-      </a>
-      <div class="nav-links">
-        <a href="../index.html#operating-model">Operating Model</a>
-        <a href="../index.html#product">Product &amp; Builds</a>
-        <a href="../index.html#projects">Case Studies</a>
-        <a href="../index.html#lead">Leadership</a>
-        <div class="nav-dropdown">
-          <button class="nav-dropdown-btn" type="button" aria-haspopup="true" aria-expanded="false">
-            Engineering Lab <span class="nav-caret" aria-hidden="true">▾</span>
-          </button>
-          <div class="nav-dropdown-menu" role="menu">
-            <a href="../index.html#architecture" role="menuitem">Tech Matrix</a>
-            <a href="../index.html#learn" role="menuitem">AI Lab</a>
-            <a href="../index.html#playbook" role="menuitem">Builder Playbook</a>
-            <a href="../index.html#runbooks" role="menuitem">Architecture Runbooks</a>
-          </div>
-        </div>
-        <div class="nav-dropdown">
-          <button class="nav-dropdown-btn" type="button" aria-haspopup="true" aria-expanded="false" style="color: var(--accent3); font-weight: 600;">
-            Blog <span class="nav-caret" aria-hidden="true">▾</span>
-          </button>
-          <div class="nav-dropdown-menu" role="menu">
-            <a href="./" role="menuitem">All Articles (24)</a>
-            <a href="./?series=comparisons" role="menuitem">Stack Comparisons (A vs B)</a>
-            <a href="./?series=ai-crash-course" role="menuitem">AI &amp; MCP Crash Course</a>
-            <a href="#localfoundry" role="menuitem">Local AI Cloud (LocalFoundry)</a>
-            <a href="./?series=finops" role="menuitem">FinOps &amp; Smart Routing</a>
-            <a href="./?series=privacy" role="menuitem">Privacy, Zero-Egress &amp; Security</a>
-            <a href="./?series=edge" role="menuitem">Rust Edge, Chaos &amp; EOL Tools</a>
-          </div>
-        </div>
-        <a href="../index.html#contact" class="nav-cta">Contact</a>
-      </div>
-      <button class="nav-menu-btn" id="menuBtn" aria-label="Menu">☰</button>
-    </div>
-    <div class="nav-mobile" id="navMobile">
-      <a href="../index.html#operating-model">Operating Model</a>
-      <a href="../index.html#product">Product &amp; Builds</a>
-      <a href="../index.html#projects">Case Studies</a>
-      <a href="../index.html#architecture">Tech Matrix</a>
-      <a href="../index.html#lead">Leadership</a>
-      <a href="../index.html#learn">AI Lab</a>
-      <a href="../index.html#playbook">Builder Playbook</a>
-      <a href="../index.html#runbooks">Architecture Runbooks</a>
-      <a href="./">Blog — All Articles (24)</a>
-      <a href="./?series=comparisons">Blog — Stack Comparisons (A vs B)</a>
-      <a href="./?series=ai-crash-course">Blog — AI &amp; MCP Crash Course</a>
-      <a href="#localfoundry">Blog — Local AI Cloud</a>
-      <a href="../index.html#contact">Contact</a>
-    </div>
-  </nav>
+  <div class="progress-bar" id="progressBar" aria-hidden="true"></div>
 
-  <main class="blog-wrap">
-    <section id="listView">
-      <header class="blog-hero">
-        <span class="post-badge">Two Tracks · Editorial Tech Guides &amp; OSS Project Builds</span>
-        <h1>Engineering Knowledge &amp; <span class="gradient-text">Production Systems.</span></h1>
-        <p>Read visual, magazine-style <strong>Tech &amp; AI Crash Courses</strong> (databases, queues, MicroVMs, MCP, agents) or inspect reproducible <strong>Open-Source Project Builds</strong> with live benchmarks.</p>
+  <header class="pub-header">
+    <div class="pub-header-inner">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <a href="../index.html" class="pub-brand">
+          <span>Amit Kumar Gupta</span>
+          <span class="pub-brand-sep">/</span>
+          <span class="pub-brand-sub">Engineering Blog</span>
+        </a>
+      </div>
+      <div class="pub-actions">
+        <button type="button" class="icon-btn" id="cmdkBtn" aria-label="Search posts (Command + K)">
+          <span>Search</span>
+          <kbd class="kbd">⌘K</kbd>
+        </button>
+        <button type="button" class="icon-btn" id="themeBtn" aria-label="Switch to dark mode">
+          ☾ Dark
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section id="indexView" class="index-wrap">
+      <header class="index-hero">
+        <span class="kicker">Engineering Publication · 24 Articles</span>
+        <h1>Systems, AI Architecture &amp; Reproducible Builds.</h1>
+        <p>Component-level tech-stack comparisons, AI &amp; MCP engineering crash courses, and open-source production benchmarks—unified in one distraction-free reader.</p>
       </header>
-      <div class="track-switcher" id="trackBar" role="tablist" aria-label="Blog publication track"></div>
-      <div class="series-tabs" id="seriesBar"></div>
-      <div class="blog-grid" id="postGrid"></div>
+
+      <div class="filter-bar">
+        <div class="pill-group" id="trackPills" role="tablist" aria-label="Filter by track"></div>
+        <div class="pill-group" id="seriesPills" role="tablist" aria-label="Filter by topic"></div>
+      </div>
+
+      <div class="post-grid" id="postGrid"></div>
     </section>
 
-    <article id="readerView" class="reader hidden"></article>
+    <div id="articleView" class="hidden"></div>
   </main>
 
+  <footer class="pub-footer">
+    <div class="pub-footer-inner">
+      <span>© 2026 Amit Kumar Gupta · Engineering Publication</span>
+      <div style="display:flex;gap:16px;">
+        <a href="../index.html">Portfolio</a>
+        <a href="./">All Articles</a>
+        <a href="https://github.com/yoursamitgupta" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Native <dialog> Cmd+K Search -->
+  <dialog id="cmdkDialog" aria-label="Search blog articles">
+    <div class="cmdk-box">
+      <div class="cmdk-head">
+        <input id="cmdkInput" class="cmdk-input" type="search" placeholder="Search MongoDB, Kafka, MicroVM, MCP, RAG, AirlockVM…" aria-label="Search articles" />
+        <button type="button" class="icon-btn" id="cmdkClose" aria-label="Close search">Esc</button>
+      </div>
+      <div class="cmdk-list" id="cmdkList"></div>
+    </div>
+  </dialog>
+
+  <!-- Native <dialog> Figure Lightbox -->
+  <dialog id="lightboxDialog" aria-label="Expanded figure viewer">
+    <div class="lightbox-box">
+      <div class="lightbox-bar">
+        <span id="lightboxCaption" style="font-weight:500;"></span>
+        <div style="display:flex;gap:8px;flex-shrink:0;">
+          <button type="button" class="icon-btn" id="lightboxZoomBtn">Zoom 1.45×</button>
+          <button type="button" class="icon-btn" id="lightboxCloseBtn" aria-label="Close lightbox">Close (Esc)</button>
+        </div>
+      </div>
+      <div class="lightbox-stage" id="lightboxStage"></div>
+    </div>
+  </dialog>
+
   <script src="./posts.js?v=6"></script>
-  <script src="./visual-series.js?v=1"></script>
-  <script>
-    const posts = window.BLOG_POSTS || [];
-    const listView = document.getElementById('listView');
-    const readerView = document.getElementById('readerView');
-    const postGrid = document.getElementById('postGrid');
-    const seriesBar = document.getElementById('seriesBar');
-    const trackBar = document.getElementById('trackBar');
-
-    // Mobile menu toggle
-    const menuBtn = document.getElementById('menuBtn');
-    const navMobile = document.getElementById('navMobile');
-    if (menuBtn && navMobile) {
-      menuBtn.addEventListener('click', () => navMobile.classList.toggle('open'));
-      navMobile.querySelectorAll('a').forEach(a => a.addEventListener('click', () => navMobile.classList.remove('open')));
-    }
-
-    const isEditorialPost = (p) => p.series === 'comparisons' || p.series === 'ai-crash-course';
-
-    const TRACKS = [
-      { id: 'editorial', label: `Tech & AI Guides (${posts.filter(isEditorialPost).length})` },
-      { id: 'projects', label: `OSS Project Builds (${posts.filter(p => !isEditorialPost(p)).length})` },
-      { id: 'all', label: `All (${posts.length})` }
-    ];
-
-    const SERIES = [
-      { id: 'all', label: `All Topics (${posts.length})`, track: 'all' },
-      { id: 'comparisons', label: `Stack Comparisons (${posts.filter(p => p.series === 'comparisons').length})`, track: 'editorial' },
-      { id: 'ai-crash-course', label: `AI & MCP Crash Course (${posts.filter(p => p.series === 'ai-crash-course').length})`, track: 'editorial' },
-      { id: 'local-cloud', label: `Local AI Cloud (${posts.filter(p => p.series === 'local-cloud').length})`, track: 'projects' },
-      { id: 'finops', label: `FinOps & Routing (${posts.filter(p => p.series === 'finops').length})`, track: 'projects' },
-      { id: 'privacy', label: `Privacy & Security (${posts.filter(p => p.series === 'privacy').length})`, track: 'projects' },
-      { id: 'edge', label: `Rust Edge & Evals (${posts.filter(p => p.series === 'edge').length})`, track: 'projects' }
-    ];
-
-    const params = new URLSearchParams(location.search);
-    let activeSeries = params.get('series') || 'all';
-    if (!SERIES.some(s => s.id === activeSeries)) activeSeries = 'all';
-    let activeTrack = activeSeries === 'comparisons' || activeSeries === 'ai-crash-course'
-      ? 'editorial'
-      : activeSeries !== 'all'
-        ? 'projects'
-        : 'all';
-
-    function esc(s) {
-      return String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
-    }
-
-    function renderInline(text) {
-      return esc(text)
-        .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
-        .replace(/\*(.+?)\*/g, '<em>$1</em>')
-        .replace(/`([^`]+)`/g, '<code>$1</code>');
-    }
-
-    function renderTrackTabs() {
-      trackBar.innerHTML = TRACKS.map(t =>
-        `<button class="track-btn ${t.id === activeTrack ? 'active' : ''}" data-track="${t.id}" role="tab">${esc(t.label)}</button>`
-      ).join('');
-      trackBar.querySelectorAll('button').forEach(btn => {
-        btn.addEventListener('click', () => {
-          activeTrack = btn.dataset.track;
-          activeSeries = 'all';
-          renderTrackTabs();
-          renderSeriesTabs();
-          renderGrid();
-        });
-      });
-    }
-
-    function renderSeriesTabs() {
-      const visibleSeries = SERIES.filter(s =>
-        s.id === 'all' || activeTrack === 'all' || s.track === activeTrack
-      );
-      seriesBar.innerHTML = visibleSeries.map(s =>
-        `<button class="series-tab ${s.id === activeSeries ? 'active' : ''}" data-series="${s.id}">${esc(s.label)}</button>`
-      ).join('');
-      seriesBar.querySelectorAll('button').forEach(btn => {
-        btn.addEventListener('click', () => {
-          activeSeries = btn.dataset.series;
-          renderSeriesTabs();
-          renderGrid();
-        });
-      });
-    }
-
-    function renderGrid() {
-      const filtered = posts.filter(p => {
-        if (activeTrack === 'editorial' && !isEditorialPost(p)) return false;
-        if (activeTrack === 'projects' && isEditorialPost(p)) return false;
-        if (activeSeries !== 'all' && p.series !== activeSeries) return false;
-        return true;
-      });
-      postGrid.innerHTML = filtered.map(p => {
-        const editorial = isEditorialPost(p);
-        return `
-        <article class="post-card ${editorial ? 'editorial-card' : 'project-card'}" data-slug="${esc(p.slug)}" tabindex="0" role="button">
-          <span class="post-badge">${editorial ? 'Visual Guide · ' : 'OSS Build · '}${esc(p.badge)}</span>
-          <h2>${esc(p.title)}</h2>
-          <p>${esc(p.subtitle)}</p>
-          <div class="post-meta">
-            <span>${esc(p.tags.slice(0, 2).join(' · '))}</span>
-            <span>${esc(p.readTime)} →</span>
-          </div>
-        </article>`;
-      }).join('');
-      postGrid.querySelectorAll('.post-card').forEach(card => {
-        const open = () => { location.hash = card.dataset.slug; };
-        card.addEventListener('click', open);
-        card.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
-      });
-    }
-
-    function renderPost(slug) {
-      const p = posts.find(x => x.slug === slug);
-      if (!p) {
-        readerView.classList.add('hidden');
-        listView.classList.remove('hidden');
-        return;
-      }
-
-      const thead = `<tr>${p.metricHeaders.map(h => `<th>${esc(h)}</th>`).join('')}</tr>`;
-      const tbody = p.metrics.map(row => `<tr>${row.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('');
-      const diagramSvg = (p.diagramId && window.BLOG_DIAGRAMS && window.BLOG_DIAGRAMS[p.diagramId]) || '';
-      const decisionHtml = Array.isArray(p.decisionChecklist) && p.decisionChecklist.length
-        ? `<div class="editorial-section"><h2><span class="editorial-section-num">04</span>When to Choose Which</h2><div class="decision-grid">${p.decisionChecklist.map(d =>
-            `<div class="decision-card"><div class="decision-need">${esc(d.need)}</div><div class="decision-pick">→ ${esc(d.pick)}</div></div>`
-          ).join('')}</div></div>`
-        : '';
-
-      if (isEditorialPost(p)) {
-        // DISTINCT LAYOUT 1: Magazine-Style Continuous Editorial Guide (No forced 3-tab repo box)
-        readerView.innerHTML = `
-          <div class="editorial-reader">
-            <button class="back-btn" id="backBtn">← Back to Tech &amp; AI Guides</button>
-            <div class="editorial-kicker">${esc(p.badge)}</div>
-            <h1>${esc(p.title)}</h1>
-            <p class="reader-subtitle">${esc(p.subtitle)}</p>
-            <div class="editorial-meta">
-              <span>${esc(p.readTime)}</span>
-              <span>·</span>
-              <span>Updated ${esc(p.date)}</span>
-              <span>·</span>
-              <span>Visual Component Guide</span>
-            </div>
-
-            ${diagramSvg ? `<div class="diagram-box">${diagramSvg}</div>` : ''}
-
-            <div class="editorial-tldr">
-              <div class="editorial-tldr-title">In 30 Seconds · Core Takeaway</div>
-              <p style="margin:0;">${renderInline(p.takeaway)}</p>
-            </div>
-
-            <div class="editorial-section">
-              <h2><span class="editorial-section-num">01</span>Why This Architecture Decision Matters</h2>
-              ${p.story.map(para => `<p>${renderInline(para)}</p>`).join('')}
-            </div>
-
-            <div class="editorial-section">
-              <h2><span class="editorial-section-num">02</span>Component Breakdown &amp; Under the Hood</h2>
-              ${p.howWeSolved.map(para => `<p>${renderInline(para)}</p>`).join('')}
-            </div>
-
-            <div class="editorial-section">
-              <h2><span class="editorial-section-num">03</span>Side-by-Side Comparison Matrix</h2>
-              <div style="overflow-x:auto;"><table><thead>${thead}</thead><tbody>${tbody}</tbody></table></div>
-            </div>
-
-            ${decisionHtml}
-
-            <div class="editorial-section">
-              <div class="callout-pain">
-                <div class="callout-pain-title">Production Gotchas &amp; Failure Modes</div>
-                ${p.whatFailed.map(para => `<p style="margin-bottom:8px;">${renderInline(para)}</p>`).join('')}
-              </div>
-            </div>
-
-            <div class="editorial-section">
-              <h2><span class="editorial-section-num">05</span>Reference Pattern &amp; Code</h2>
-              <pre>${esc(p.terminal)}</pre>
-              <p>${renderInline(p.synergy)}</p>
-            </div>
-
-            <div class="editorial-tag-row">
-              ${p.tags.map(t => `<span class="editorial-tag">#${esc(t)}</span>`).join('')}
-            </div>
-
-            <div class="reader-actions">
-              <button class="btn-primary" id="copyLinkBtn">Copy Guide Link</button>
-              <button class="btn-secondary" id="backBottomBtn">Browse More Guides</button>
-            </div>
-          </div>
-        `;
-      } else {
-        // DISTINCT LAYOUT 2: 3-Tab Open-Source Project Build & Benchmarks Layout
-        readerView.innerHTML = `
-          <button class="back-btn" id="backBtn">← Back to OSS Project Builds</button>
-          <div><span class="post-badge">OSS Build · ${esc(p.badge)} · ${esc(p.readTime)}</span></div>
-          <h1>${esc(p.title)}</h1>
-          <p class="reader-subtitle">${esc(p.subtitle)}</p>
-
-          <div class="article-tabs" role="tablist">
-            <button class="article-tab active" data-panel="storyPanel" role="tab">1. Problem &amp; Architecture</button>
-            <button class="article-tab" data-panel="proofPanel" role="tab">2. Benchmarks &amp; Receipts</button>
-            <button class="article-tab" data-panel="tryPanel" role="tab">3. Try It Locally</button>
-          </div>
-
-          <section id="storyPanel" class="tab-panel">
-            <h2>The Problem</h2>
-            ${p.story.map(para => `<p>${renderInline(para)}</p>`).join('')}
-
-            <div class="callout-pain">
-              <div class="callout-pain-title">Common Pitfalls</div>
-              ${p.whatFailed.map(para => `<p style="margin-bottom:8px;">${renderInline(para)}</p>`).join('')}
-            </div>
-
-            <h2>Open-Source Architecture &amp; Solution</h2>
-            ${p.howWeSolved.map(para => `<p>${renderInline(para)}</p>`).join('')}
-
-            <div class="callout-takeaway">
-              <strong>Key Takeaway:</strong> ${renderInline(p.takeaway)}
-            </div>
-          </section>
-
-          <section id="proofPanel" class="tab-panel hidden">
-            <h2>Reproducible Output</h2>
-            <pre>${esc(p.terminal)}</pre>
-            <h2>Before vs. After Benchmarks</h2>
-            <div style="overflow-x:auto;"><table><thead>${thead}</thead><tbody>${tbody}</tbody></table></div>
-          </section>
-
-          <section id="tryPanel" class="tab-panel hidden">
-            <h2>Run It Locally in 60 Seconds</h2>
-            <pre>${esc(p.quickstart)}</pre>
-            <h2>How It Fits Into a Local AI Stack</h2>
-            <p>${renderInline(p.synergy)}</p>
-          </section>
-
-          <div class="reader-actions">
-            ${p.repoUrl ? `<a class="btn-primary" href="${esc(p.repoUrl)}" target="_blank" rel="noopener noreferrer">Explore GitHub Repo ↗</a>` : ''}
-            <button class="btn-secondary" id="copyLinkBtn">Copy Article Link</button>
-          </div>
-        `;
-      }
-
-      // Wire interactive multi-tab switcher inside OSS Project Build articles
-      readerView.querySelectorAll('.article-tab').forEach(tab => {
-        tab.addEventListener('click', () => {
-          readerView.querySelectorAll('.article-tab').forEach(t => t.classList.remove('active'));
-          readerView.querySelectorAll('.tab-panel').forEach(panel => panel.classList.add('hidden'));
-          tab.classList.add('active');
-          document.getElementById(tab.dataset.panel).classList.remove('hidden');
-        });
-      });
-
-      document.getElementById('backBtn').addEventListener('click', () => { location.hash = ''; });
-      const backBottomBtn = document.getElementById('backBottomBtn');
-      if (backBottomBtn) backBottomBtn.addEventListener('click', () => { location.hash = ''; });
-      document.getElementById('copyLinkBtn').addEventListener('click', async (e) => {
-        try {
-          await navigator.clipboard.writeText(location.href);
-          e.target.textContent = 'Copied!';
-          setTimeout(() => { e.target.textContent = isEditorialPost(p) ? 'Copy Guide Link' : 'Copy Article Link'; }, 1800);
-        } catch {}
-      });
-
-      listView.classList.add('hidden');
-      readerView.classList.remove('hidden');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    function syncRoute() {
-      const slug = location.hash.replace(/^#/, '');
-      if (slug) renderPost(slug);
-      else {
-        readerView.classList.add('hidden');
-        listView.classList.remove('hidden');
-      }
-    }
-
-    renderTrackTabs();
-    renderSeriesTabs();
-    renderGrid();
-    syncRoute();
-    window.addEventListener('hashchange', syncRoute);
-  </script>
+  <script src="./visual-series.js?v=2"></script>
+  <script src="./media-registry.js?v=1"></script>
+  <script src="./blog-app.js?v=1"></script>
 </body>
 </html>
